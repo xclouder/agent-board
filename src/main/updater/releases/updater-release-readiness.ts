@@ -1,5 +1,6 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
+import { PRODUCT_RELEASES_URL } from '../../../shared/app-lifecycle/identity/product-brand'
 import {
   getUpdateManifestNamesForPlatform,
   normalizeTagToVersion,
@@ -11,10 +12,11 @@ import { isWindowsArm64 } from '../../windows-arm64'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { raceWithAbort, type DatedReleaseTag } from './updater-release-delay'
 
-const ATOM_FEED_URL = 'https://github.com/stablyai/orca/releases.atom'
+const ATOM_FEED_URL = `${PRODUCT_RELEASES_URL}.atom`
+const RELEASE_TAG_URL_PREFIX = `${PRODUCT_RELEASES_URL}/tag/`
 // Atom includes stable and prerelease tags without channel filtering.
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
-const TAG_HREF_RE = /href="https:\/\/github\.com\/stablyai\/orca\/releases\/tag\/([^"]+)"/
+const HREF_RE = /\bhref="([^"]+)"/g
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
 let inFlightFeedFetch: Promise<DatedReleaseTag[] | null> | null = null
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
@@ -38,7 +40,10 @@ export async function fetchReleaseFeedTags(
       const body = await res.text()
       const tags: DatedReleaseTag[] = []
       for (const entry of body.matchAll(ENTRY_RE)) {
-        const tag = entry[1].match(TAG_HREF_RE)?.[1]
+        const href = Array.from(entry[1].matchAll(HREF_RE), (match) => match[1]).find((url) =>
+          url.startsWith(RELEASE_TAG_URL_PREFIX)
+        )
+        const tag = href?.slice(RELEASE_TAG_URL_PREFIX.length)
         if (!tag) {
           continue
         }
@@ -63,7 +68,7 @@ export async function fetchReleaseFeedTags(
   return raceWithAbort(load, signal)
 }
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
+const RELEASES_DOWNLOAD_BASE = `${PRODUCT_RELEASES_URL}/download`
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -194,8 +199,7 @@ async function getReleaseAssetReadiness(
   const isGitHubReleaseAsset =
     forceManualRedirect ||
     (process.platform === 'win32' &&
-      (isRelativeAsset ||
-        /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)))
+      (isRelativeAsset || assetName.toLowerCase().startsWith(`${RELEASES_DOWNLOAD_BASE}/`)))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName

@@ -1,6 +1,6 @@
 import {
   getVersionChannel,
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   normalizeTagToVersion,
   type ReleaseChannel
 } from '../../../shared/updater/release-channel'
@@ -63,7 +63,7 @@ export function validatePinnedInstallPolicy(
   const channel = getVersionChannel(expected)
   if (
     !channel ||
-    hasDedicatedReleaseRepo(channel) ||
+    isDevReleaseChannel(channel) ||
     isPerfPrereleaseTag(expected) ||
     (effectiveTeam?.updateChannel === 'stable' && channel !== 'stable')
   ) {

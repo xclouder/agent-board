@@ -2,6 +2,7 @@ import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import { PRODUCT_NAME } from '../../../shared/app-lifecycle/identity/product-brand'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
@@ -200,14 +201,13 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       })
     }
 
-    // The inherited release feed installs Orca binaries. It is only for upstream builds.
-    if (!app.isPackaged || app.getName() !== 'Orca') {
+    if (!app.isPackaged || app.getName() !== PRODUCT_NAME) {
       return
     }
 
     const autoUpdater = this.getAutoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after Orca publishes the offer and finishes release checks.
+    // Start downloads after release checks finish and the updater publishes the offer.
     autoUpdater.autoDownload = false
     if (this.activeUpdateSource === 'release') {
       autoUpdater.allowDowngrade = false
@@ -233,9 +233,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
-      autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
-      )
+      autoUpdater.setFeedURL(getGenericUpdateFeedOptions())
     }
     if (this.autoUpdaterInitialized) {
       return

@@ -1,4 +1,8 @@
 import { net } from 'electron'
+import {
+  PRODUCT_LATEST_RELEASE_DOWNLOAD_URL,
+  PRODUCT_RELEASES_URL
+} from '../../../shared/app-lifecycle/identity/product-brand'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
 
@@ -9,8 +13,6 @@ type ChangelogEntry = {
   mediaUrl?: string
   releaseNotesUrl: string
 }
-
-const CHANGELOG_URL = 'https://orca.dev/changelog'
 
 function isValidEntry(entry: ChangelogEntry): boolean {
   return (
@@ -29,7 +31,7 @@ export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
 ): Promise<ChangelogData | null> {
-  const res = await net.fetch('https://orca.dev/whats-new/changelog.json', {
+  const res = await net.fetch(`${PRODUCT_LATEST_RELEASE_DOWNLOAD_URL}/changelog.json`, {
     signal: AbortSignal.timeout(5000)
   })
   if (!res.ok) {
@@ -86,7 +88,7 @@ export async function fetchChangelog(
           : null
     const { version: _, ...release } = candidate
     // Fallback content may not match the incoming version; link to the full changelog.
-    return { release: { ...release, releaseNotesUrl: CHANGELOG_URL }, releasesBehind }
+    return { release: { ...release, releaseNotesUrl: PRODUCT_RELEASES_URL }, releasesBehind }
   }
 
   return null

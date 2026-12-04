@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  MAIN_RELEASE_REPO,
-  getReleaseRepoForChannel,
   getVersionChannel,
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   isReleaseChannel,
   parseDevBuildStamp
 } from './release-channel'
@@ -17,12 +15,11 @@ describe('retired daily release channel', () => {
     expect(isReleaseChannel('rc')).toBe(true)
   })
 
-  it('routes an installed daily build to the main repo as a prerelease', () => {
+  it('classifies an installed daily build as a prerelease', () => {
     const channel = getVersionChannel(legacyDailyVersion)
     expect(channel).toBe('rc')
-    expect(channel && hasDedicatedReleaseRepo(channel)).toBe(false)
+    expect(channel && isDevReleaseChannel(channel)).toBe(false)
     expect(parseDevBuildStamp(legacyDailyVersion)).toBeNull()
-    expect(getReleaseRepoForChannel(channel ?? 'stable')).toBe(MAIN_RELEASE_REPO)
   })
 
   it('still classifies the remaining dev channels', () => {

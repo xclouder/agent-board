@@ -1,4 +1,8 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import {
+  PRODUCT_RELEASE_REPOSITORY,
+  PRODUCT_RELEASES_URL
+} from '../app-lifecycle/identity/product-brand'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'adhoc'
 
@@ -11,35 +15,21 @@ export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = 
   adhoc: 'Adhoc'
 }
 
-/** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
-export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
-export const ADHOC_RELEASE_REPO = 'stablyai/orca-adhoc'
-export const MAIN_RELEASE_REPO = 'stablyai/orca'
+export const MAIN_RELEASE_REPO = PRODUCT_RELEASE_REPOSITORY
 
-/** The dev channels, each published to its own repo rather than the main one. */
-const DEDICATED_REPO_CHANNELS = ['hourly', 'adhoc'] as const
+const DEV_RELEASE_CHANNELS = ['hourly', 'adhoc'] as const
 
-export type DedicatedRepoChannel = (typeof DEDICATED_REPO_CHANNELS)[number]
-
-const CHANNEL_RELEASE_REPOS: Record<ReleaseChannel, string> = {
-  stable: MAIN_RELEASE_REPO,
-  rc: MAIN_RELEASE_REPO,
-  hourly: HOURLY_RELEASE_REPO,
-  adhoc: ADHOC_RELEASE_REPO
-}
+export type DevReleaseChannel = (typeof DEV_RELEASE_CHANNELS)[number]
 
 export function isReleaseChannel(value: unknown): value is ReleaseChannel {
   return typeof value === 'string' && RELEASE_CHANNELS.includes(value as ReleaseChannel)
 }
 
-/** True for channels published outside the main repo. The updater reports these
- *  as a distinct source so a pinned dev build is never mistaken for a release. */
-export function hasDedicatedReleaseRepo(channel: ReleaseChannel): channel is DedicatedRepoChannel {
-  return (DEDICATED_REPO_CHANNELS as readonly ReleaseChannel[]).includes(channel)
+export function isDevReleaseChannel(channel: ReleaseChannel): channel is DevReleaseChannel {
+  return DEV_RELEASE_CHANNELS.some((devChannel) => devChannel === channel)
 }
 
-/** Repository separation does not imply platform availability; dev workflows publish macOS/Windows, while Linux retains stable/RC. */
-const DEV_CHANNEL_PLATFORMS: Readonly<Record<DedicatedRepoChannel, readonly NodeJS.Platform[]>> = {
+const DEV_CHANNEL_PLATFORMS: Readonly<Record<DevReleaseChannel, readonly NodeJS.Platform[]>> = {
   hourly: ['darwin', 'win32'],
   adhoc: ['darwin', 'win32']
 }
@@ -60,7 +50,7 @@ export function isChannelSupportedOnPlatform(
   platform: NodeJS.Platform,
   arch?: string
 ): boolean {
-  if (!hasDedicatedReleaseRepo(channel)) {
+  if (!isDevReleaseChannel(channel)) {
     return true
   }
   // Dev workflows build Windows x64 only.
@@ -79,14 +69,10 @@ export function requiresManualDevChannelInstall(options: {
   targetChannel: ReleaseChannel
 }): boolean {
   const { platform, runningChannel, targetChannel } = options
-  if (platform !== 'win32' || !hasDedicatedReleaseRepo(targetChannel)) {
+  if (platform !== 'win32' || !isDevReleaseChannel(targetChannel)) {
     return false
   }
-  return runningChannel === null || !hasDedicatedReleaseRepo(runningChannel)
-}
-
-export function getReleaseRepoForChannel(channel: ReleaseChannel): string {
-  return CHANNEL_RELEASE_REPOS[channel]
+  return runningChannel === null || !isDevReleaseChannel(runningChannel)
 }
 
 export function normalizeTagToVersion(tag: string): string {
@@ -158,13 +144,10 @@ export function getVersionChannel(version: string): ReleaseChannel | null {
   return normalized.includes('-') ? 'rc' : 'stable'
 }
 
-/** Dev tags need their publishing repo or links 404. Missing versions use the releases list; latest can fail during GitHub API degradation. */
 export function getReleaseNotesUrlForVersion(version: string | null): string {
-  const channel = version ? getVersionChannel(version) : null
-  const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
   return version
-    ? `https://github.com/${repo}/releases/tag/v${normalizeTagToVersion(version)}`
-    : `https://github.com/${repo}/releases`
+    ? `${PRODUCT_RELEASES_URL}/tag/v${normalizeTagToVersion(version)}`
+    : PRODUCT_RELEASES_URL
 }
 
 /** Require each platform’s updater manifest: missing/in-progress platform legs must not offer picker entries whose downloads 404. */
@@ -245,7 +228,7 @@ export function sortReleaseBuildsNewestFirst(builds: ReleaseBuild[]): ReleaseBui
       return rightStamp - leftStamp
     }
 
-    if (hasDedicatedReleaseRepo(left.channel) && hasDedicatedReleaseRepo(right.channel)) {
+    if (isDevReleaseChannel(left.channel) && isDevReleaseChannel(right.channel)) {
       const leftPublished = left.publishedAt ? Date.parse(left.publishedAt) : Number.NaN
       const rightPublished = right.publishedAt ? Date.parse(right.publishedAt) : Number.NaN
       if (

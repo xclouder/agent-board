@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import {
   getVersionChannel,
-  hasDedicatedReleaseRepo,
+  isDevReleaseChannel,
   isChannelSupportedOnPlatform,
   RELEASE_CHANNEL_LABELS,
   requiresManualDevChannelInstall,
@@ -129,7 +129,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
     }
     this.pinnedBuildSelectionInProgress = true
     try {
-      const target = resolveTargetBuild(channel, tag)
+      const target = resolveTargetBuild(tag)
       const compatibilityError = profileStateBuildCompatibilityError(
         app.getVersion(),
         target.version
@@ -142,7 +142,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
         return
       }
       this.closeLocalBuildFeed()
-      this.activeUpdateSource = hasDedicatedReleaseRepo(channel) ? channel : 'release'
+      this.activeUpdateSource = isDevReleaseChannel(channel) ? channel : 'release'
       this.isPinnedBuildActive = true
       this.clearPrereleaseFallbackContext()
       this.clearPublishingWindowLastGoodCheck()

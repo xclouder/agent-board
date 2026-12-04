@@ -1,4 +1,4 @@
-import { getVersionChannel, hasDedicatedReleaseRepo } from './release-channel'
+import { getVersionChannel, isDevReleaseChannel } from './release-channel'
 
 /** Update manifests carry it as `vendor.daemonProtocolVersion` (electron-builder `releaseInfo.vendor`). */
 export function readManifestDaemonProtocolVersion(manifest: unknown): number | null {
@@ -30,7 +30,7 @@ export function isDaemonProtocolDowngrade(transition: DaemonProtocolTransition):
   // Why: dev builds come from main, so a same-numbered release cut earlier ranks newer by semver yet has an older protocol.
   // Stable/rc lines only move forward, and older picks are explicit rollbacks the release picker already allowed.
   const runningChannel = getVersionChannel(runningVersion)
-  return runningChannel === null || hasDedicatedReleaseRepo(runningChannel)
+  return runningChannel === null || isDevReleaseChannel(runningChannel)
 }
 
 export function daemonProtocolDowngradeError(transition: DaemonProtocolTransition): string | null {

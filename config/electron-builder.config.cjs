@@ -104,7 +104,8 @@ const {
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
 const {
   applyWindowsInstallerArchiveFilter,
-  getWindowsInstallerArtifactName
+  getWindowsInstallerArtifactName,
+  getWindowsUpdateChannelPublishOptions
 } = require('./windows-package-architecture.cjs')
 
 applyWindowsInstallerArchiveFilter()
@@ -140,6 +141,11 @@ const isMacAdhoc = process.env.ORCA_MAC_ADHOC === '1'
 const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
 const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinAdhoc
+const desktopUpdatePublish = {
+  provider: 'generic',
+  url: 'https://github.com/xclouder/agent-board/releases/latest/download',
+  channel: 'latest'
+}
 const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
@@ -764,14 +770,12 @@ module.exports = {
   },
   win: {
     executableName: 'Orca',
-    // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
-    // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
-    // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
+    publish: { ...desktopUpdatePublish, ...getWindowsUpdateChannelPublishOptions() },
+    // The updater checks the download against the publisher embedded at build time.
     signtoolOptions: {
       sign: signWindowsUninstallerViaSignPath,
-      ...(isWinDevChannel ? {} : { publisherName: 'SignPath Foundation' })
+      publisherName: process.env.AGENTBOARD_WINDOWS_UPDATE_PUBLISHER?.trim() || 'AgentBoard'
     },
-    ...(isWinDevChannel ? { verifyUpdateCodeSignature: false } : {}),
     extraResources: [
       ...commonExtraResources,
       ...windowsRuntimeResources,
@@ -1016,7 +1020,7 @@ module.exports = {
   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
   npmRebuild: true,
-  publish: null
+  publish: desktopUpdatePublish
 }
 
 // Stamp the effective channel version where node-mode CLI code can read it.

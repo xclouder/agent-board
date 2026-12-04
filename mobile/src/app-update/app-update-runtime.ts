@@ -9,6 +9,10 @@ import {
   saveDismissedAppUpdateVersion
 } from '../storage/app-update-preferences'
 import { createAppUpdateChecker, type AppUpdateState } from './app-update-checker'
+import {
+  ANDROID_RELEASE_TAG_PREFIX,
+  createGithubReleaseUpdateSource
+} from './github-release-update-source'
 
 // expoConfig is embedded binary manifest because app does not use expo-updates; SDK 55 removed nativeAppVersion. Revisit version source if adopting OTA updates.
 export const installedAppVersion: string | null = Constants.expoConfig?.version ?? null
@@ -21,10 +25,16 @@ export const isRetiredGithubAndroidApp =
 export const isGooglePlayInstall =
   Platform.OS === 'android' && (OrcaPlayStorePresence?.isInstalledByPlayStore() ?? false)
 
-export const canCheckForAppUpdates = false
+export const canCheckForAppUpdates =
+  Platform.OS === 'android' &&
+  installedAppVersion !== null &&
+  !isRetiredGithubAndroidApp &&
+  !isGooglePlayInstall
 
 export const appUpdateChecker = createAppUpdateChecker({
-  source: null,
+  source: canCheckForAppUpdates
+    ? createGithubReleaseUpdateSource(fetch, ANDROID_RELEASE_TAG_PREFIX)
+    : null,
   installedVersion: installedAppVersion,
   now: () => Date.now(),
   setTimer: (run, delayMs) => setTimeout(run, delayMs),
@@ -46,7 +56,7 @@ export function useAppUpdateState(): AppUpdateState {
   return useSyncExternalStore(appUpdateChecker.subscribe, appUpdateChecker.getSnapshot)
 }
 
-/** Opens the update the check found: the GitHub release (Android) or App Store (iOS). */
+/** Opens the GitHub release containing the Android APK. */
 export function openAppUpdate(url: string): void {
   void Linking.openURL(url).catch(() => {})
 }
