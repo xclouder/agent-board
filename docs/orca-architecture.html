@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orca 架构图</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f3f2ec;
+        --panel: #fffefa;
+        --ink: #192b29;
+        --muted: #4f615b;
+        --line: #c8d0c6;
+        --client: #e6eeff;
+        --host: #e0f1e8;
+        --proc: #fff0d3;
+        --cloud: #f1e8fb;
+        --data: #eeeae4;
+        --accent: #12624e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.6 system-ui,
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      button,
+      summary,
+      a {
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 3px solid #21725c;
+        outline-offset: 3px;
+      }
+      code {
+        font:
+          0.89em ui-monospace,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(24px, 3vw, 33px);
+        line-height: 1.22;
+      }
+      h3 {
+        font-size: 17px;
+        line-height: 1.35;
+      }
+      p + p {
+        margin-top: 8px;
+      }
+      header {
+        background: #16352d;
+        color: #fffefa;
+        border-bottom: 5px solid #9cc5a9;
+      }
+      .hero,
+      nav ul,
+      main,
+      footer {
+        width: min(1380px, calc(100% - 64px));
+        margin: auto;
+      }
+      .hero {
+        padding: 35px 0 31px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 6vw, 68px);
+        line-height: 1.05;
+        letter-spacing: -0.045em;
+      }
+      .hero p {
+        max-width: 780px;
+        color: #e1efdf;
+        margin-top: 13px;
+      }
+      .hero .baseline {
+        display: inline-block;
+        margin-top: 14px;
+        color: #dbf2e5;
+      }
+      .hero a {
+        color: inherit;
+      }
+      nav {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      nav ul {
+        padding: 0;
+        display: flex;
+        gap: 6px;
+        list-style: none;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      nav a {
+        display: block;
+        padding: 12px 10px;
+        white-space: nowrap;
+        text-decoration: none;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      nav a:hover,
+      nav a[aria-current] {
+        color: var(--accent);
+        background: var(--host);
+      }
+      main {
+        padding: 25px 0 48px;
+      }
+      section {
+        margin-bottom: 34px;
+      }
+      section:last-child {
+        margin-bottom: 0;
+      }
+      .heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .heading p,
+      .intro {
+        color: var(--muted);
+      }
+      .intro {
+        margin: 0 0 14px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 13px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend span {
+        white-space: nowrap;
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 1px solid #767e74;
+        border-radius: 3px;
+        vertical-align: -1px;
+        margin-right: 5px;
+        background: var(--tone);
+      }
+      .client {
+        --tone: var(--client);
+      }
+      .host {
+        --tone: var(--host);
+      }
+      .proc {
+        --tone: var(--proc);
+      }
+      .cloud {
+        --tone: var(--cloud);
+      }
+      .data {
+        --tone: var(--data);
+      }
+      .overview {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1.28fr) 80px minmax(0, 1fr);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 16px;
+        align-items: stretch;
+      }
+      .zone {
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        min-width: 0;
+        background: #f7f8f1;
+      }
+      .zone h3 {
+        margin-bottom: 9px;
+      }
+      .zone a {
+        display: block;
+        padding: 8px 9px;
+        margin: 5px 0;
+        border-radius: 6px;
+        background: var(--tone);
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .zone a:hover {
+        text-decoration: underline;
+      }
+      .zone small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+        margin-top: 3px;
+      }
+      .zone strong {
+        font-size: 14px;
+      }
+      .cross {
+        display: grid;
+        align-content: center;
+        gap: 18px;
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.25;
+      }
+      .cross b {
+        display: block;
+        font-size: 21px;
+        font-weight: 400;
+        line-height: 1.25;
+      }
+      .overview-note {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .sheet {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 15px;
+      }
+      .flows {
+        display: grid;
+        gap: 13px;
+      }
+      .flow {
+        margin: 0;
+        padding: 0 0 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .flow:last-child {
+        padding-bottom: 0;
+        border: 0;
+      }
+      .flow figcaption {
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+      .flow ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: stretch;
+      }
+      .flow li {
+        display: flex;
+        align-items: stretch;
+        flex: 1;
+        min-width: 0;
+      }
+      .flow li:first-child {
+        flex: 0.77;
+      }
+      .node {
+        padding: 7px 9px;
+        border: 1px solid #aab6ab;
+        border-radius: 6px;
+        background: var(--tone);
+        line-height: 1.35;
+        display: grid;
+        align-content: center;
+        flex: 1;
+        min-width: 0;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .node small {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .arrow {
+        min-width: 70px;
+        max-width: 105px;
+        flex: 0 0 33%;
+        align-self: center;
+        text-align: center;
+        line-height: 1.16;
+        font-size: 11px;
+        color: var(--muted);
+        padding: 2px 4px;
+      }
+      .arrow b {
+        display: block;
+        line-height: 1.15;
+        font-weight: 400;
+        font-size: 20px;
+      }
+      .flow p {
+        padding-top: 7px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 11px;
+      }
+      .note {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--panel);
+        padding: 11px 13px;
+        min-width: 0;
+      }
+      .note p {
+        font-size: 14px;
+        margin-top: 5px;
+      }
+      .note .refs {
+        margin-top: 8px;
+      }
+      .refs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 12px;
+      }
+      .refs a {
+        overflow-wrap: anywhere;
+      }
+      .refs a::after {
+        content: ' ↗';
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+      }
+      th,
+      td {
+        vertical-align: top;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-size: 13px;
+        color: var(--muted);
+        background: #f4f6ef;
+      }
+      td:first-child {
+        font-weight: 700;
+        width: 19%;
+        min-width: 115px;
+      }
+      td:last-child {
+        width: 24%;
+        min-width: 140px;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      details {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        margin-bottom: 8px;
+        padding: 9px 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .index {
+        margin-top: 7px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 14px;
+      }
+      .index p {
+        font-size: 13px;
+        padding: 5px 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .index code {
+        color: var(--muted);
+        display: block;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 15px 0 25px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tree-heading {
+        margin: 18px 0 8px;
+      }
+      .module-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 9px 0 4px;
+      }
+      .module-list a {
+        background: #edf2e9;
+        border-radius: 5px;
+        padding: 3px 7px;
+        font:
+          13px/1.5 ui-monospace,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 900px) {
+        .hero,
+        nav ul,
+        main,
+        footer {
+          width: calc(100% - 32px);
+        }
+        .heading {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .overview {
+          grid-template-columns: 1fr 48px 1.2fr 48px 1fr;
+          padding: 10px;
+        }
+        .zone {
+          padding: 8px;
+        }
+        .arrow {
+          min-width: 50px;
+        }
+        .notes {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 660px) {
+        .overview {
+          grid-template-columns: 1fr;
+        }
+        .cross {
+          display: flex;
+          justify-content: center;
+          gap: 13px;
+          padding: 5px 0;
+        }
+        .cross b {
+          display: inline-block;
+          transform: rotate(90deg);
+          vertical-align: middle;
+          margin-left: 4px;
+        }
+        .zone h3 {
+          margin: 0 0 6px;
+        }
+        .zone {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 4px;
+        }
+        .zone h3 {
+          grid-column: 1/-1;
+        }
+        .zone a {
+          margin: 0;
+        }
+        .flow ol,
+        .flow li {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+        .arrow {
+          max-width: none;
+          padding: 3px 4px;
+        }
+        .arrow b {
+          display: inline-block;
+          transform: rotate(90deg);
+          vertical-align: middle;
+          margin-left: 5px;
+        }
+        .notes,
+        .index {
+          grid-template-columns: 1fr;
+        }
+        td:last-child {
+          min-width: 100px;
+        }
+        td:first-child {
+          min-width: 90px;
+        }
+        th,
+        td {
+          padding: 6px;
+        }
+        .node {
+          min-height: 0;
+        }
+      }
+      @media print {
+        header {
+          background: white;
+          color: black;
+          border-color: #aaa;
+        }
+        .hero p,
+        .hero .baseline {
+          color: black;
+        }
+        nav {
+          display: none;
+        }
+        .hero,
+        main,
+        footer {
+          width: 100%;
+        }
+        .hero {
+          padding: 0 0 12px;
+        }
+        .hero h1 {
+          font-size: 34px;
+        }
+        main {
+          padding-top: 12px;
+        }
+        .sheet,
+        .flow,
+        .note,
+        tr {
+          break-inside: avoid;
+        }
+        .notes {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        a {
+          color: inherit;
+          text-decoration: none;
+        }
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="hero">
+        <h1>Orca 架构图</h1>
+        <p>
+          从桌面、移动端和 CLI 的入口，沿着 RPC
+          追到执行主机上的工作区、会话、进程与数据，再展开远程接入、云服务和发布产物。
+        </p>
+        <a
+          class="baseline"
+          href="https://github.com/stablyai/orca/tree/c992a0deb2d19614e163e6c8251efa9d63e9f8e1"
+          ><code>stablyai/orca @ c992a0de</code></a
+        >
+      </div>
+    </header>
+    <nav aria-label="章节">
+      <ul>
+        <li><a href="#overview">总览</a></li>
+        <li><a href="#clients">客户端与 RPC</a></li>
+        <li><a href="#workspace">项目与工作区</a></li>
+        <li><a href="#sessions">Agent 与 Daemon</a></li>
+        <li><a href="#remote">远程主机</a></li>
+        <li><a href="#cloud">Relay 与云</a></li>
+        <li><a href="#services">宿主服务</a></li>
+        <li><a href="#storage">状态与存储</a></li>
+        <li><a href="#delivery">构建与部署</a></li>
+        <li><a href="#sources">源码索引</a></li>
+      </ul>
+    </nav>
+    <main>
+      <section id="overview" aria-labelledby="overview-title">
+        <div class="heading">
+          <h2 id="overview-title">系统总览</h2>
+          <div class="legend" aria-label="图例">
+            <span class="client"><i></i>客户端</span><span class="host"><i></i>执行主机</span
+            ><span class="proc"><i></i>执行进程</span
+            ><span class="cloud"><i></i>连接与外部服务</span><span class="data"><i></i>持久化</span>
+          </div>
+        </div>
+        <div class="overview">
+          <div class="zone">
+            <h3>客户端</h3>
+            <a class="client" href="#clients"
+              ><strong>Electron 桌面</strong><small>React / Zustand · preload · IPC</small></a
+            >
+            <a class="client" href="#clients"
+              ><strong>CLI 与 Agent 工具</strong><small>命令 · 目标主机选择 · Runtime RPC</small></a
+            >
+            <a class="client" href="#remote"
+              ><strong>移动端与 Web</strong><small>设备配对 · 会话与工作区视图</small></a
+            >
+          </div>
+          <div class="cross">
+            <span>本机 IPC / RPC<b aria-hidden="true">⇄</b></span
+            ><span>配对 RPC<b aria-hidden="true">⇄</b></span>
+          </div>
+          <div class="zone">
+            <h3>执行主机</h3>
+            <a class="host" href="#remote"
+              ><strong>Desktop Runtime / <code>orcad</code></strong
+              ><small>Runtime RPC · 主机目录 · 会话图 · 事件订阅</small></a
+            >
+            <a class="host" href="#workspace"
+              ><strong>项目 / 工作区 / 看板</strong
+              ><small>Git worktree 与普通目录 · 布局 · 状态投影</small></a
+            >
+            <a class="proc" href="#sessions"
+              ><strong>Terminal Daemon 与 Provider</strong
+              ><small>PTY · CLI/TUI · 结构化会话 · Provider Relay</small></a
+            >
+            <a class="host" href="#services"
+              ><strong>宿主能力</strong><small>源码与文件 · 浏览器 · 编排 · 扩展 · 集成</small></a
+            >
+            <a class="data" href="#storage"
+              ><strong>主机数据</strong
+              ><small>工作目录 · Profile SQLite · 会话日志 · 凭据</small></a
+            >
+          </div>
+          <div class="cross">
+            <span>出站 WSS<b aria-hidden="true">⇄</b></span
+            ><span>API / 事件<b aria-hidden="true">⇄</b></span>
+          </div>
+          <div class="zone">
+            <h3>连接与云服务</h3>
+            <a class="cloud" href="#cloud"
+              ><strong>移动 Relay</strong><small>Auth · Director · Cell · 端到端加密</small></a
+            >
+            <a class="cloud" href="#remote"
+              ><strong>远程执行接入</strong><small>直连 · SSH · WSL · 按需 VM</small></a
+            >
+            <a class="cloud" href="#cloud"
+              ><strong>Push Gateway</strong><small>APNs / FCM · 设备注册与通知</small></a
+            >
+            <a class="cloud" href="#services"
+              ><strong>外部服务集成</strong><small>源码平台 · 工单 · Connector · MCP</small></a
+            >
+          </div>
+        </div>
+        <p class="overview-note">
+          点击节点跳转到对应子图。箭头标注请求、事件或字节流的方向。运行时与数据归属以执行主机为单位。
+        </p>
+      </section>
+      <div id="diagrams"></div>
+      <section id="sources" aria-labelledby="sources-title">
+        <div class="heading"><h2 id="sources-title">源码索引</h2></div>
+        <p class="intro">
+          各节的代码入口指向本地 <code>ref/orca</code>。下方也可按仓库目录浏览固定提交中的子系统。
+        </p>
+        <div id="source-index"></div>
+        <h3 class="tree-heading">子系统目录</h3>
+        <div id="tree-index"></div>
+      </section>
+      <noscript><p>启用浏览器 JavaScript 即可显示下钻图和源码索引。此页面无需联网。</p></noscript>
+    </main>
+    <footer>
+      基于
+      <code>c992a0deb2d19614e163e6c8251efa9d63e9f8e1</code>
+      的公开源码和随库文档。图示包含源码中可选和兼容路径，具体启用情况取决于平台、配置与版本。托管
+      Auth、Connector 后端及生产部署配置按公开接口标注。
+    </footer>
+    <script>
+      const C = 'client',
+        H = 'host',
+        P = 'proc',
+        R = 'cloud',
+        D = 'data'
+      const sources = {
+        joinCatalog: [
+          'Provider Runtime 注册表',
+          'src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts'
+        ],
+        acp: ['ACP 会话适配', 'src/main/acp/session/acp-structured-session-adapter.ts'],
+        codex: [
+          'Codex 结构化 Adapter',
+          'src/main/codex/structured/session-lifecycle/codex-structured-session-adapter.ts'
+        ],
+        agy: ['Antigravity ACP 启动', 'src/main/antigravity/antigravity-acp-launch-spec.ts'],
+        cursor: ['Cursor ACP 启动', 'src/main/cursor/cursor-acp-launch-spec.ts'],
+        buddy: ['CodeBuddy ACP 启动', 'src/main/codebuddy/codebuddy-acp-launch-spec.ts'],
+        boardProjection: [
+          '看板状态与排序投影',
+          'src/renderer/src/components/sidebar/workspace-board/projection/use-workspace-kanban-board-projection.ts'
+        ],
+        boardDrop: ['看板拖拽', 'src/renderer/src/components/sidebar/workspace-board/drag/'],
+        boardSync: [
+          '看板与工单状态同步',
+          'src/renderer/src/components/sidebar/workspace-board/projection/workspace-board-task-status-sync.ts'
+        ],
+        desktop: ['桌面入口', 'src/main/index.ts'],
+        renderer: ['React 入口', 'src/renderer/src/main.tsx'],
+        zustand: ['Zustand Store', 'src/renderer/src/store/index.ts'],
+        preload: ['Preload bridge', 'src/preload/index.ts'],
+        ipc: ['主进程启动 IPC', 'src/main/startup/main-process-ipc-bootstrap.ts'],
+        core: [
+          '桌面 Runtime 装配',
+          'src/main/startup/runtime-startup/main-process-runtime-service.ts'
+        ],
+        rpc: ['Runtime RPC 服务', 'src/main/runtime/rpc/server/runtime-rpc.ts'],
+        methods: ['RPC 方法注册', 'src/main/runtime/rpc/methods/rpc-method-registry.ts'],
+        callers: ['RPC 调用者与权限', 'src/main/runtime/rpc/callers/'],
+        socket: [
+          '本机 socket transport',
+          'src/main/runtime/rpc/transports/unix-socket-transport.ts'
+        ],
+        ws: ['WebSocket transport', 'src/main/runtime/rpc/transports/websocket/ws-transport.ts'],
+        shared: ['跨端 RPC 契约', 'src/shared/rpc-contract/'],
+        cli: ['CLI 入口', 'src/cli/index.ts'],
+        cliDocs: ['CLI 文档', 'docs/site/content/docs/cli/reference.mdx'],
+        mobile: ['Expo 路由', 'mobile/app/'],
+        mobileTransport: ['移动连接层', 'mobile/src/transport/'],
+        web: [
+          'Web 静态服务',
+          'src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts'
+        ],
+        webBuild: ['Web Vite 配置', 'vite.web.config.ts'],
+        mobileWeb: ['移动 Web 入口', 'mobile/web-entry/'],
+        runtime: ['OrcaRuntimeService', 'src/main/runtime/orca-runtime.ts'],
+        events: [
+          'Runtime 客户端事件',
+          'src/main/runtime/client/events/runtime-client-event-bus.ts'
+        ],
+        usage: ['Usage utility process', 'src/main/backend-desktop/backend-supervisor.ts'],
+        usageEntry: ['Usage 服务入口', 'src/main/backend/backend-entry.ts'],
+        hosts: [
+          'Runtime 环境契约',
+          'src/shared/remote-runtime/host-catalog/runtime-environments.ts'
+        ],
+        hostCatalog: [
+          '主机目录 IPC',
+          'src/main/ipc/worktrees/listing/register-host-catalog-handlers.ts'
+        ],
+        repos: ['运行时仓库服务', 'src/main/runtime/repositories/'],
+        projects: ['项目 RPC', 'src/main/runtime/rpc/methods/projects/'],
+        groups: ['Project Groups', 'src/main/project-groups/'],
+        workspace: ['Workspace 服务', 'src/main/runtime/workspaces/'],
+        worktrees: ['Worktree 与目录模型', 'src/shared/worktree/'],
+        folder: ['Folder Workspace 模型', 'src/shared/folder-workspaces/'],
+        hooks: ['Workspace hooks', 'src/main/workspace-hooks/'],
+        recipe: ['orca.yaml 示例', 'orca.yaml'],
+        configDocs: ['orca.yaml 文档', 'docs/site/content/docs/model/orca-yaml.mdx'],
+        graph: ['会话图权威状态', 'src/main/runtime/session-graph/session-graph-authority.ts'],
+        layout: ['布局契约', 'src/shared/workspace-layout/'],
+        feed: ['侧栏数据源', 'src/main/runtime/sidebar-inputs/'],
+        feedContract: ['侧栏 Feed 契约', 'src/shared/sidebar-list/feed/'],
+        board: ['Workspace Board', 'src/renderer/src/components/sidebar/workspace-board/'],
+        dashboard: [
+          'Agent Dashboard',
+          'src/renderer/src/components/dashboard/AgentDashboardDrawer.tsx'
+        ],
+        dashContract: [
+          'Dashboard 投影类型',
+          'src/shared/agent-status/presentation/dashboard-snapshot.ts'
+        ],
+        activity: ['Activity 界面', 'src/renderer/src/components/activity/'],
+        status: ['Agent Hook Server', 'src/main/agent-hooks/server/agent-hook-server.ts'],
+        statusRules: ['Agent 状态规则', 'src/main/runtime/agent-state-rules/'],
+        ptySetup: ['持久 PTY 启动', 'src/main/startup/pty-startup/main-process-pty-startup.ts'],
+        ptyProvider: ['PTY Provider 注册', 'src/main/ipc/pty/provider/registry.ts'],
+        daemon: ['Daemon 启动 / 接管', 'src/main/daemon/launch/daemon-out-of-process-launcher.ts'],
+        daemonClient: ['Daemon RPC 客户端', 'src/main/daemon/transport/client/daemon-client.ts'],
+        terminalHost: ['Terminal Host', 'src/main/daemon/terminal-host/terminal-host.ts'],
+        daemonEndpoint: [
+          'Daemon endpoint',
+          'src/main/daemon/endpoint/publication/daemon-socket-endpoint-path.ts'
+        ],
+        daemonHistory: ['Daemon History', 'src/main/daemon/history/'],
+        quit: ['退出与停止会话语义', 'src/main/startup/quit/quit-and-stop-all-sessions-prompt.ts'],
+        launch: ['Agent 启动服务', 'src/main/agent-launch/'],
+        chatUI: ['Native Chat 界面', 'src/renderer/src/components/native-chat/'],
+        chatDocs: ['Native Chat 文档', 'docs/site/content/docs/agents/native-chat.mdx'],
+        wire: ['结构化会话契约', 'src/shared/agent-session/agent-session-wire.ts'],
+        adapter: [
+          '结构化 Adapter 路由',
+          'src/main/native-chat/agent-session-wire/providers/structured-agent-session-adapter-router.ts'
+        ],
+        registry: [
+          '结构化 Provider 注册',
+          'src/main/native-chat/agent-session-wire/providers/structured-agent-registry.ts'
+        ],
+        provider: ['Provider 进程层', 'src/main/provider-process/'],
+        processHost: ['Process Host 包', 'src/packages/process-host/'],
+        providerRelay: [
+          'Daemon 内 Provider Relay',
+          'src/main/daemon/provider-relay/provider-relay-host.ts'
+        ],
+        recovery: [
+          '结构化会话恢复候选',
+          'src/main/native-chat/agent-session-wire/recovery/structured-agent-session-restart-candidates.ts'
+        ],
+        sessionSearch: ['会话索引服务', 'src/main/ai-vault-search/'],
+        accounts: ['Agent 账户与用量域', 'src/shared/agent-accounts/'],
+        journal: [
+          '会话 Journal SQLite',
+          'src/main/native-chat/agent-session-journal/database/journal-host-database.ts'
+        ],
+        serve: ['Electron serve 启动', 'src/main/startup/runtime-startup/launch-serve-mode.ts'],
+        orcad: ['Node orcad 入口', 'src/main/orcad/host-runtime/orcad-entry.ts'],
+        orcadCore: ['服务端 Runtime 装配', 'src/main/backend/core-runtime-activation.ts'],
+        orcadRpc: ['orcad RPC 装配', 'src/main/orcad/host-runtime/orcad-runtime-rpc.ts'],
+        remoteDocs: ['远程服务器文档', 'docs/site/content/docs/remote-servers.mdx'],
+        devices: ['配对设备注册', 'src/main/runtime/rpc/server/pairing/device-registry.ts'],
+        e2ee: ['Runtime E2EE 实现', 'src/shared/remote-runtime/e2ee/'],
+        ssh: ['SSH 子系统', 'src/main/ssh/'],
+        sshLegacy: ['SSH Legacy Relay', 'src/main/ssh/legacy-relay/README.md'],
+        sshManaged: [
+          'SSH 托管 orcad 权威',
+          'src/shared/remote-runtime/ssh/managed-orcad-ssh-owner.ts'
+        ],
+        sshDocs: ['SSH 模式文档', 'docs/site/content/docs/ssh.mdx'],
+        wsl: ['WSL Host 装配', 'src/main/wsl/'],
+        wslGuest: ['WSL guest 入口', 'src/wsl-guest/'],
+        vm: ['临时 VM 生命周期', 'src/main/ephemeral-vm/'],
+        envProvider: ['环境 Provider', 'src/main/environment-providers/'],
+        cloudDoc: ['Cloud 源码说明', 'cloud/README.md'],
+        cloudAuth: [
+          'Orca Cloud Auth 配置',
+          'src/main/orca-profiles/cloud-auth/profile-cloud-auth-config.ts'
+        ],
+        director: ['Director HTTP 路由', 'cloud/apps/relay/src/app.ts'],
+        relay: ['Relay WS 路由', 'cloud/apps/relay/src/relay-server.ts'],
+        relayHost: ['主机 Relay 客户端', 'src/main/runtime/mobile-cloud-relay/'],
+        relayBridge: ['Relay RPC transport', 'src/main/runtime/rpc/transports/relay-transport.ts'],
+        relayPhone: [
+          '手机 Relay 建链',
+          'mobile/src/transport/relay/mobile-relay-session-establisher.ts'
+        ],
+        relayE2ee: [
+          '手机 Relay 加密端点',
+          'mobile/src/transport/encryption/mobile-relay-e2ee-link.ts'
+        ],
+        relayWire: ['Relay wire contract', 'cloud/packages/relay-contract/src/index.ts'],
+        relayEdge: ['Relay Edge', 'cloud/apps/relay-edge/'],
+        relayIngress: ['Relay Ingress', 'cloud/apps/relay-ingress/'],
+        fence: ['Relay Fence Broker', 'cloud/apps/relay-fence-broker/'],
+        pushHost: ['Host Push 集成', 'src/main/runtime/push/'],
+        push: ['Push Gateway', 'cloud/apps/push/'],
+        pushWire: ['Push contract', 'cloud/packages/push-contract/'],
+        dbCloud: ['Cloud DB 抽象', 'cloud/packages/cloud-database/'],
+        connector: ['Host Connector 客户端', 'src/main/connector-cloud/'],
+        connectorWire: ['Connector contract', 'cloud/packages/connector-contract/'],
+        wake: ['Connector Wake', 'cloud/apps/connector-wake/'],
+        git: ['Git 子系统', 'src/main/git/'],
+        fs: ['主机文件系统', 'src/main/filesystem/'],
+        review: ['Source Control 服务', 'src/main/source-control/'],
+        browser: ['Browser 主机实现', 'src/main/browser/'],
+        browserContract: ['Browser Runtime RPC', 'src/main/runtime/rpc/methods/browser/'],
+        computer: ['Computer 工具', 'src/main/computer/'],
+        emulator: ['Emulator 桥接', 'src/main/emulator/'],
+        orchestration: ['Runtime 编排', 'src/main/runtime/orchestration/'],
+        bots: ['Bot 服务', 'src/main/bots/'],
+        botHost: ['Bot 会话宿主', 'src/main/runtime/orca-runtime-bot-session-host.ts'],
+        auto: ['Automations 服务', 'src/main/automations/'],
+        schedulers: ['orcad Schedulers', 'src/main/orcad/host-runtime/orcad-schedulers.ts'],
+        plugins: ['插件服务', 'src/main/plugins/'],
+        pluginDoc: ['插件 Host API', 'docs/reference/plugin-host-api.md'],
+        skills: ['Skills 服务', 'src/main/skills/'],
+        mcp: ['MCP Servers 服务', 'src/main/mcp-servers/'],
+        integr: ['集成服务入口', 'src/main/runtime/integrations/'],
+        webhook: ['Webhook 服务', 'src/main/webhooks/'],
+        artifacts: ['Artifacts 服务', 'src/main/artifacts/'],
+        ports: ['端口服务', 'src/main/ports/'],
+        speech: ['语音服务', 'src/main/speech/'],
+        obs: ['可观测性', 'src/main/observability/'],
+        telemetry: ['Telemetry', 'src/main/telemetry/'],
+        crash: ['崩溃记录', 'src/main/crash-reporting/'],
+        workers: ['Utility Worker Host', 'src/main/utility-worker-host/'],
+        store: ['Store 装配', 'src/main/persistence/loading-store/store.ts'],
+        profile: [
+          'Profile SQLite',
+          'src/main/persistence/profile-state/database/profile-state-database.ts'
+        ],
+        profilePaths: ['Profile 路径', 'src/main/orca-profiles/profile-storage-paths.ts'],
+        credentials: ['主机凭据层', 'src/main/credentials/'],
+        serveCreds: [
+          'orcad Secret Store',
+          'src/main/orcad/credentials/orcad-secret-store-startup.ts'
+        ],
+        lock: ['orcad 实例锁', 'src/main/orcad/instance-lock/'],
+        restore: ['会话恢复', 'src/main/persistence/restoring-sessions/'],
+        ssHistory: ['Agent Conversation 服务', 'src/main/runtime/agent-conversations/'],
+        package: ['桌面脚本与依赖', 'package.json'],
+        workspaces: ['pnpm Workspace', 'pnpm-workspace.yaml'],
+        evite: ['Electron Vite', 'electron.vite.config.ts'],
+        builder: ['Electron Builder', 'config/electron-builder.config.cjs'],
+        updater: ['Updater', 'src/main/updater/'],
+        native: ['Native Helpers', 'native/'],
+        nodeBuild: ['orcad 发行构建', 'config/scripts/orcad-distribution/'],
+        wslBuild: ['WSL Guest 构建', 'config/scripts/remote-host-build/wsl-guest/'],
+        mobilePkg: ['移动端构建与依赖', 'mobile/package.json'],
+        cloudPkg: ['Cloud Workspace', 'cloud/pnpm-workspace.yaml'],
+        cloudCI: ['Cloud Verify', ' .github/workflows/cloud-verify.yml'.trim()],
+        e2e: ['桌面 E2E 工作流', '.github/workflows/e2e.yml'],
+        docs: ['文档站源码', 'docs/site/'],
+        platform: ['跨平台约定', 'docs/agents-md-refs/cross-platform-support.md']
+      }
+
+      // Each route lists runtime boundaries in traversal order. Labels belong to the incoming edge.
+      const sections = [
+        {
+          id: 'clients',
+          title: '客户端与 RPC',
+          intro:
+            '桌面由 Electron 主进程和渲染进程组成。其它客户端按连接方式进入执行主机的 Runtime RPC，能力由主机和调用者身份共同决定。',
+          flows: [
+            [
+              '桌面交互',
+              [
+                [C, 'React / Zustand', '工作区、看板、会话、编辑器'],
+                [C, 'Preload API', '受控桌面接口', '调用 / 订阅'],
+                [H, 'Electron Main', 'IPC handler 与桌面生命周期', 'Electron IPC'],
+                [H, 'OrcaRuntimeService', '操作主机上的会话和工作区', '服务调用']
+              ]
+            ],
+            [
+              'CLI 与远程客户端',
+              [
+                [C, 'CLI / 配对桌面 / 移动 / Web', '按目标选择 Runtime'],
+                [H, '传输层', '本机 socket、WebSocket 或 Relay', '请求 / 订阅'],
+                [H, 'Runtime RPC', '识别调用者、校验参数、分派方法', '双向消息'],
+                [H, '主机服务', '返回快照、增量或终端流', '读写 / 事件']
+              ]
+            ],
+            [
+              '桌面用量统计',
+              [
+                [H, 'Electron Main', '持有工作区目录与账户上下文'],
+                [P, 'Usage utility process', '独立统计 worker', 'MessagePort RPC'],
+                [D, 'Provider 用量数据', '本机日志和账户目录', '读取']
+              ]
+            ]
+          ],
+          notes: [
+            [
+              '桌面与 Web',
+              '桌面承担 OS 窗口、托盘、菜单及深链，Renderer 管理界面状态。启用 Web 的主机可以在 RPC 监听器上提供打包后的浏览器客户端。',
+              ['desktop', 'renderer', 'zustand', 'preload', 'ipc', 'core', 'web', 'webBuild']
+            ],
+            [
+              'RPC 边界',
+              '传输接入后，方法注册表按领域分派文件、终端、会话、编排等操作。共享契约定义客户端请求、事件和序列化数据。',
+              ['rpc', 'methods', 'callers', 'socket', 'ws', 'shared', 'events']
+            ],
+            [
+              '客户端入口',
+              'CLI 可选择本机或远端目标。移动端使用 Expo 路由、主机目录和按主机维护的连接，支持会话、终端和文件等远端能力。',
+              ['cli', 'cliDocs', 'mobile', 'mobileTransport', 'mobileWeb', 'usage', 'usageEntry']
+            ]
+          ]
+        },
+        {
+          id: 'workspace',
+          title: '项目、工作区与看板',
+          intro:
+            '项目记录绑定执行主机。工作区可以是 Git worktree 或普通目录，内部有标签页、分屏、会话和附件。',
+          flows: [
+            [
+              '创建与组织',
+              [
+                [H, '主机目录', '本机、配对服务器、SSH 或 WSL'],
+                [H, '项目 / 仓库', '项目分组可组织多个项目', '选择执行位置'],
+                [H, '工作区', 'Git worktree 或 Folder Workspace', '创建 / 导入'],
+                [H, '标签页与分屏', '终端、Chat、文件、浏览器', '布局 / 会话']
+              ]
+            ],
+            [
+              '项目侧栏与 Workspace Board',
+              [
+                [H, '主机上的工作区事实', '项目、工作区元数据、排序及状态'],
+                [H, 'Sidebar Feed / 投影输入', '快照、变更与连接状态', '读取 / 发布'],
+                [C, '侧栏与 Workspace Board', '项目/分组入口、工作区卡片', '投影 / 订阅'],
+                [C, '工作区视图', '打开选中的工作区', '选中']
+              ]
+            ],
+            [
+              '跨工作区 Agent Dashboard',
+              [
+                [H, 'Agent Hook / 结构化会话', '产生终端与 Chat 状态'],
+                [H, '各主机运行时', '合并会话、工作区与生命周期事实', '派发 / 汇总'],
+                [C, 'Agent Dashboard / Activity', '按状态呈现 Agent 工作', '卡片投影'],
+                [C, '具体会话', '通过工作区、标签页和 pane 定位', '跳转']
+              ]
+            ]
+          ],
+          notes: [
+            [
+              'Git 与目录工作区',
+              '主机目录和项目分组提供导航入口。Git 模式用分支与 worktree 隔离改动，目录模式使用已有文件夹。宿主执行 setup、archive 等受支持的工作区操作。',
+              [
+                'hosts',
+                'hostCatalog',
+                'repos',
+                'projects',
+                'groups',
+                'workspace',
+                'worktrees',
+                'folder',
+                'hooks',
+                'configDocs'
+              ]
+            ],
+            [
+              '会话图与布局',
+              '运行时用工作区、标签页、pane、leaf 和会话标识维护连接关系，以此发布状态、恢复界面并处理复连。',
+              ['graph', 'layout', 'restore']
+            ],
+            [
+              '两种看板',
+              'Workspace Board 按工作区状态分列，支持排序、跨列拖拽，以及符合条件时同步关联工单状态。Agent Dashboard 和 Activity 消费 Agent 状态与会话投影，可定位到工作区内的 Agent。',
+              [
+                'feed',
+                'feedContract',
+                'board',
+                'boardProjection',
+                'boardDrop',
+                'boardSync',
+                'dashboard',
+                'dashContract',
+                'activity',
+                'statusRules'
+              ]
+            ]
+          ]
+        },
+        {
+          id: 'sessions',
+          title: 'Agent 会话、Provider 与 Daemon',
+          intro:
+            '终端会话通过 PTY 读写字节流，结构化 Chat 通过 Provider Adapter 发送请求并接收事件。已有的终端会话也可以在支持时切换为聊天式视图。',
+          flows: [
+            [
+              '终端与 TUI',
+              [
+                [C, '终端 / 终端式 Chat', '键入和订阅滚屏'],
+                [H, 'Runtime / PTY Provider', '创建、附着、调整尺寸', 'PTY 操作'],
+                [P, 'Terminal Daemon', '持有 PTY、缓冲、历史', '本机 IPC'],
+                [P, 'Shell / Agent CLI', '在工作区目录运行', '终端字节流']
+              ],
+              '启用持久 PTY 时，常规退出断开客户端，Daemon 留住可重新附着的 PTY。回退到应用内 PTY 时，退出会结束对应本机终端。'
+            ],
+            [
+              '结构化 Native Chat',
+              [
+                [C, 'Chat Composer', '输入、附件、取消、审批'],
+                [H, '结构化会话服务', 'turn 生命周期、能力和恢复', 'Session RPC'],
+                [H, 'Provider Adapter', '解析和规范化 Provider 协议', '按 Agent 路由'],
+                [P, 'Provider 进程', '可由 Daemon 中的 Provider Relay 管理', 'Provider 协议']
+              ],
+              '结构化事件进入会话 Journal 并投影到客户端。由 Daemon 托管的 Provider Relay 有独立的恢复路径，是否可恢复取决于 Provider、运行模式与会话状态。'
+            ],
+            [
+              'Agent 状态回传',
+              [
+                [P, 'CLI 生命周期 / Hooks', '终端 Agent 工作进度'],
+                [H, 'Agent Hook Server', '接收状态，关联 pane', 'Hook 事件'],
+                [H, 'Runtime 状态与会话图', '状态规则、活动和通知', '事件消费'],
+                [C, '侧栏 / 看板 / 移动端', '状态、完成、等待输入', '快照 / 增量']
+              ]
+            ]
+          ],
+          notes: [
+            [
+              'Terminal Daemon',
+              'Daemon 启动器接管或启动 Terminal Host，DaemonClient 通过 Unix socket 或 Windows named pipe 管理连接。关闭界面和主动停止会话有各自的生命周期。',
+              [
+                'ptySetup',
+                'ptyProvider',
+                'daemon',
+                'daemonClient',
+                'daemonEndpoint',
+                'terminalHost',
+                'daemonHistory',
+                'quit'
+              ]
+            ],
+            [
+              'Provider 能力',
+              'Agent 启动层负责安装发现、启动环境和账户。结构化注册表将 Agent ID、能力和 Adapter 配对。Codex 有专用 app-server 适配，Antigravity、Cursor、CodeBuddy 提供 ACP 启动规格。',
+              [
+                'launch',
+                'accounts',
+                'wire',
+                'adapter',
+                'registry',
+                'joinCatalog',
+                'codex',
+                'acp',
+                'agy',
+                'cursor',
+                'buddy',
+                'provider',
+                'processHost'
+              ]
+            ],
+            [
+              '历史、恢复与交互',
+              '聊天可显示消息、工具活动和权限问题。会话 Journal 与外部 Provider 历史分别支持读取、恢复及索引。已支持的历史可在 Chat 和终端之间以新会话继续。',
+              [
+                'chatUI',
+                'chatDocs',
+                'providerRelay',
+                'recovery',
+                'journal',
+                'status',
+                'sessionSearch',
+                'ssHistory'
+              ]
+            ]
+          ]
+        },
+        {
+          id: 'remote',
+          title: '执行主机与远程接入',
+          intro:
+            '每个远程工作区都落在具体执行主机。配对 Orca Server、SSH 目标、WSL 和按工作区创建的 VM 各有自己的连接与生命周期。',
+          flows: [
+            [
+              '远程 Orca Server',
+              [
+                [C, '桌面 / CLI / Web / 移动', '配对链接、二维码或已保存设备'],
+                [R, '直连传输', 'LAN / Tailscale 等可达网络', '配对 / WebSocket'],
+                [H, '远端 Orca Runtime', '共享桌面或 headless serve', '加密 RPC'],
+                [P, '远端 Provider / PTY', '代码、Git、账户、进程留在主机', '本机执行']
+              ],
+              '源码同时包含 Electron headless serve 和独立 Node orcad。配对客户端断线时，仍在运行的主机可以继续执行。'
+            ],
+            [
+              'SSH 目标',
+              [
+                [C, '控制端桌面', '选择已配置的 SSH 目标'],
+                [H, 'SSH 管理', 'OpenSSH 配置、主机密钥、重连', '主机连接'],
+                [H, 'SSH 主机侧执行', '托管 orcad 或适用的 SSH 工作区通道', '部署 / 转发'],
+                [P, '远端 Git / 文件 / PTY', '终端可租约、重新附着', '远程操作']
+              ]
+            ],
+            [
+              'WSL 与临时环境',
+              [
+                [C, '工作区创建入口', '按项目选择运行位置'],
+                [H, '环境入口', 'WSL host 管理或 orca.yaml recipe', '启动 / 配置'],
+                [H, '客体 Runtime / SSH endpoint', '本机 WSL distro 或外部 VM', '部署 / 配对'],
+                [P, '客体工作区', '在客体运行 Agent 与工具', '主机执行']
+              ]
+            ]
+          ],
+          notes: [
+            [
+              'Runtime 宿主',
+              'Electron 桌面可共享当前主机，Electron serve 可在无界面时启动同类运行时。独立 Node orcad 通过宿主适配器初始化 Store、PTY、Runtime RPC 等能力。',
+              ['core', 'serve', 'orcad', 'orcadCore', 'orcadRpc', 'remoteDocs']
+            ],
+            [
+              '配对与信任',
+              '设备注册、配对凭据、调用者授权和 E2EE 归 Runtime 管理。WebSocket 直连通常需要能访问主机监听地址，移动 Relay 可提供另一条链路。',
+              ['ws', 'devices', 'callers', 'e2ee', 'hosts']
+            ],
+            [
+              'SSH、WSL、VM',
+              'SSH 源码含托管 orcad 与旧式 Relay，具体接入取决于目标和迁移状态。Windows 的 WSL 主机包含 guest 工具和 hooks。VM recipe 可返回 Orca 配对或 SSH 接入，并管理挂起和释放。',
+              [
+                'ssh',
+                'sshLegacy',
+                'sshManaged',
+                'sshDocs',
+                'wsl',
+                'wslGuest',
+                'vm',
+                'envProvider',
+                'recipe'
+              ]
+            ]
+          ]
+        },
+        {
+          id: 'cloud',
+          title: '移动 Relay、Push 与 Connector',
+          intro:
+            'Orca Cloud Relay 把客户端接到执行主机的 RPC。站点登录、Relay 控制面、会话数据面、通知和第三方事件分别有独立入口。',
+          flows: [
+            [
+              'Relay 控制面',
+              [
+                [H, '执行主机', '使用 Orca 账户的 Relay 凭据'],
+                [R, 'Director', '分配、查询区域 Cell，协调迁移', '⇄ /v1/assign'],
+                [C, '移动端', '查询主机当前所在 Cell', '⇄ /v1/resolve']
+              ]
+            ],
+            [
+              'Relay 数据面',
+              [
+                [C, '手机加密端点', '配对凭据、加密 RPC 帧'],
+                [R, 'Relay Cell', '会话撮合并转发加密帧', '⇄ 出站 WSS'],
+                [H, '主机 Relay 客户端', '控制连接、每会话数据连接', '⇄ 出站 WSS'],
+                [H, 'Runtime RPC', '本机验明配对设备并处理操作', '转接 / 分派']
+              ],
+              '手机连 /v1/connect/:hostId。主机保持 /v1/host/control，获知接入请求后建立 /v1/host/data/:connId。连线表示逻辑顺序，手机和主机都主动连向 Cell。'
+            ],
+            [
+              '移动通知',
+              [
+                [H, 'Host Attention / Push Client', '注册配对设备、提交通知事件'],
+                [R, 'Push Gateway', '授权、排队、配额与设备注册', 'HTTPS'],
+                [R, 'APNs / FCM', '系统通知分发', '推送 API'],
+                [C, '移动系统通知', '跳转回对应主机或会话', '通知']
+              ]
+            ],
+            [
+              '外部协作事件',
+              [
+                [R, 'Slack / Linear / GitHub', '第三方平台事件'],
+                [R, '托管 Connector', '接收并交付事件', '平台 Webhook'],
+                [H, 'Host Connector Client', '按连接和账户映射发给本机服务', '事件 / 动作契约'],
+                [H, 'Bot / Automation', '决策、派发会话、反馈结果', '事件触发']
+              ]
+            ]
+          ],
+          notes: [
+            [
+              'Relay 边界',
+              'Director 和 Cell 是同一 Relay 镜像的不同运行角色。Cell 转发会话数据，端到端加密在手机和执行主机完成。公开源码还提供入口、边缘与迁移围栏组件。',
+              [
+                'cloudAuth',
+                'director',
+                'relay',
+                'relayHost',
+                'relayBridge',
+                'relayPhone',
+                'relayE2ee',
+                'relayWire',
+                'relayEdge',
+                'relayIngress',
+                'fence'
+              ]
+            ],
+            [
+              '通知与云端状态',
+              'Push Gateway 单独向 APNs 和 FCM 投递。Relay 和 Push 使用持久化管理其服务状态，生产 PostgreSQL，本地和测试可用 SQLite。',
+              ['pushHost', 'push', 'pushWire', 'dbCloud', 'cloudDoc']
+            ],
+            [
+              '公开源码边界',
+              '可追踪 Connector 契约、主机客户端和 Connector Wake 组件。托管 Connector、Auth 后端与生产基础设施以公开调用关系为依据。',
+              ['connector', 'connectorWire', 'wake', 'cloudDoc']
+            ]
+          ]
+        },
+        {
+          id: 'services',
+          title: '宿主服务与扩展',
+          intro:
+            '主机服务向 Runtime RPC 和本机 IPC 提供工作区上的操作能力。部分功能由 worker 或独立本地组件执行，按宿主和平台能力开放。',
+          flows: [
+            [
+              '自动化与多 Agent 编排',
+              [
+                [H, '调度 / Webhook / 用户操作', '定时或外部事件'],
+                [H, 'Automations / Bots', '工作项、Bot 上下文、运行策略', '触发'],
+                [H, 'Orchestration', '工作区定位、会话调度与跨主机调用', '派发 / 询问'],
+                [P, 'Worker Session', '结构化 Agent 或终端 Agent 执行', '运行 / 反馈']
+              ]
+            ],
+            [
+              '浏览器与工具访问',
+              [
+                [C, '客户端或 Agent 工具', '浏览器、文件、设备操作'],
+                [H, 'Runtime 能力与权限', '绑定工作区与调用者', 'CLI / RPC'],
+                [H, '宿主服务或客户端桥', '浏览器页面、文件、设备和转发', '按能力派发'],
+                [P, 'Chromium / 系统 Helper', '页面、桌面、模拟器等实际执行', '控制 / 回传']
+              ]
+            ]
+          ],
+          table: [
+            [
+              'Git、文件与审查',
+              '仓库/worktree 管理、文件读写搜索与监听、diff / review、源码平台交互。',
+              ['git', 'fs', 'review', 'integr']
+            ],
+            [
+              '浏览器与设备',
+              '嵌入式或离屏页面、客户端托管页面桥、Computer Use、模拟器及平台原生能力。',
+              ['browser', 'browserContract', 'computer', 'emulator']
+            ],
+            [
+              '编排、Bot 与自动化',
+              '协调多个 Agent 会话，处理人工与事件触发，支持调度、工作项及外部系统联动。',
+              ['orchestration', 'bots', 'botHost', 'auto', 'schedulers', 'webhook']
+            ],
+            [
+              '插件、Skills 与 MCP',
+              'Orca 插件注册和宿主 API 提供扩展功能，Skills 供 Agent 发现和使用，MCP Server 配置提供工具入口。Provider Adapter 另属于 Agent 运行路径。',
+              ['plugins', 'pluginDoc', 'skills', 'mcp']
+            ],
+            [
+              '附件、网络与语音',
+              '产物和附件访问、工作区端口发现/转发、语音输入与转录。',
+              ['artifacts', 'ports', 'speech']
+            ],
+            [
+              '账户与运行诊断',
+              '账户、用量与环境能力管理，配有 worker、崩溃诊断、运行指标和遥测。',
+              ['accounts', 'usage', 'workers', 'obs', 'crash', 'telemetry']
+            ]
+          ]
+        },
+        {
+          id: 'storage',
+          title: '状态归属与持久化',
+          intro:
+            '查看同一远程项目的多个客户端共享主机发布的状态。客户端保留界面状态与连接记录，执行侧负责真实工作目录、会话与凭据。',
+          flows: [
+            [
+              '主机状态恢复',
+              [
+                [D, 'Profile SQLite / 会话 Journal', '项目、元数据、历史、布局'],
+                [H, 'Store 与会话恢复', '按 Profile 和主机打开状态', '加载 / 校验'],
+                [H, 'Runtime 会话图', '核对活动进程与持久记录', '重建 / 重新附着'],
+                [C, '客户端', '订阅并恢复可见界面', '快照 / 增量']
+              ]
+            ],
+            [
+              '终端重连',
+              [
+                [C, '客户端重新订阅', '选定保存的 pane'],
+                [H, 'Runtime', '寻找会话与活动 PTY', '解析标识'],
+                [P, '终端 Daemon', '重新附着已存活 PTY', '连接 / 重放'],
+                [D, '终端历史', '缓冲、滚屏或已保存的历史', '读取']
+              ]
+            ]
+          ],
+          table: [
+            [
+              '项目源文件',
+              '执行主机上的仓库、worktree、普通目录与工作区附件。路径随执行主机解析。',
+              ['repos', 'workspace', 'fs', 'artifacts']
+            ],
+            [
+              'Profile 状态',
+              'Profile 的 SQLite 域记录和持久化适配层保存项目、偏好、工作区状态和恢复数据。',
+              ['store', 'profile', 'profilePaths', 'restore', 'lock']
+            ],
+            [
+              '会话与 Agent 历史',
+              '结构化会话 Journal、Provider 产生的历史与搜索索引，以及终端侧历史有各自的读取及恢复机制。',
+              ['journal', 'ssHistory', 'sessionSearch', 'daemonHistory']
+            ],
+            [
+              '凭据与访问',
+              '主机存储设备配对、Provider 账户和安全凭据。客户端保存用于连接已配对主机的记录。',
+              ['devices', 'credentials', 'serveCreds', 'accounts', 'mobileTransport']
+            ],
+            [
+              '云端服务状态',
+              'Relay 保存路由与基础设施协调所需的数据，Push 保存设备注册及投递事件。加密会话帧由运行中的链路转发。',
+              ['dbCloud', 'director', 'relay', 'push', 'cloudDoc']
+            ]
+          ]
+        },
+        {
+          id: 'delivery',
+          title: '技术栈、构建与部署',
+          intro:
+            'Orca 是 TypeScript monorepo。桌面、独立 Runtime、移动端和云服务有独立入口，按发布目标组合共享契约、静态资源与原生组件。',
+          flows: [
+            [
+              '桌面与 Runtime 交付',
+              [
+                [D, '公共源码与共享包', 'TypeScript / pnpm'],
+                [H, '构建目标', 'Electron Vite、CLI、Web、原生组件', '构建 / 打包'],
+                [P, '桌面安装包或独立 orcad', 'Electron Builder、Node/Bun 服务端构建', '发布'],
+                [H, '用户控制的主机', 'macOS、Windows、Linux、WSL', '安装 / 更新']
+              ]
+            ],
+            [
+              '移动和云交付',
+              [
+                [D, 'mobile / cloud Workspace', 'Expo、React Native 与云应用'],
+                [H, '各自产物', '移动应用 / Web 构建、Relay 和 Push 镜像', '按目标构建'],
+                [R, '应用商店 / 云服务', '移动客户端和已部署的公开运行组件', '发布 / 部署']
+              ]
+            ]
+          ],
+          notes: [
+            [
+              '桌面、浏览器与 CLI',
+              '桌面使用 Electron、React 和 Zustand，终端以 xterm.js 呈现，编辑器使用 Monaco。Vite 构建进程入口和 Web，Electron Builder 和 Updater 处理桌面发行与更新。',
+              ['package', 'workspaces', 'evite', 'builder', 'webBuild', 'updater']
+            ],
+            [
+              '主机产物与平台差异',
+              'orcad 有 Node 和 Bun 的构建脚本。构建还包括 Windows/Unix 平台 Helper、Terminal Host、Provider Exec、WSL Guest 等目标。',
+              ['nodeBuild', 'wslBuild', 'native', 'platform']
+            ],
+            [
+              '移动、云与质量',
+              '移动和云各有 workspace 与发布流程。公开 CI 验证桌面 E2E、Cloud 运行时与镜像。生产部署拓扑与运维配置由私有仓库管理。',
+              ['mobilePkg', 'cloudPkg', 'cloudCI', 'e2e', 'cloudDoc', 'docs']
+            ]
+          ]
+        }
+      ]
+
+      function element(tag, text, className) {
+        const node = document.createElement(tag)
+        if (text) node.textContent = text
+        if (className) node.className = className
+        return node
+      }
+
+      function sourceLink(key) {
+        const [label, path] = sources[key]
+        const link = element('a', label)
+        link.href = '../ref/orca/' + path
+        link.title = path
+        return link
+      }
+
+      function references(keys) {
+        const refs = element('div', '', 'refs')
+        refs.append(...keys.map(sourceLink))
+        return refs
+      }
+
+      function renderFlow([title, steps, description]) {
+        const figure = element('figure', '', 'flow')
+        figure.append(element('figcaption', title))
+        const list = element('ol')
+        for (const [tone, label, detail, edge] of steps) {
+          const item = element('li')
+          if (edge) {
+            const arrow = element('span', edge.replace(/^⇄ /, ''), 'arrow')
+            const mark = element('b', edge.startsWith('⇄') ? '↔' : '→')
+            mark.setAttribute('aria-hidden', 'true')
+            arrow.append(mark)
+            item.append(arrow)
+          }
+          const box = element('div', '', 'node ' + tone)
+          box.append(element('strong', label), element('small', detail))
+          item.append(box)
+          list.append(item)
+        }
+        figure.append(list)
+        if (description) figure.append(element('p', description))
+        return figure
+      }
+
+      function renderTable(rows, title) {
+        const wrapper = element('div', '', 'sheet table-wrap')
+        wrapper.style.marginTop = '11px'
+        const table = element('table')
+        table.setAttribute('aria-label', title + '模块表')
+        const head = table.createTHead().insertRow()
+        for (const label of ['模块', '职责与数据归属', '源码']) {
+          const cell = element('th', label)
+          cell.scope = 'col'
+          head.append(cell)
+        }
+        const body = table.createTBody()
+        for (const [name, description, keys] of rows) {
+          const row = body.insertRow()
+          row.insertCell().textContent = name
+          row.insertCell().textContent = description
+          row.insertCell().append(references(keys))
+        }
+        wrapper.append(table)
+        return wrapper
+      }
+
+      for (const { id, title, intro, flows, notes, table } of sections) {
+        const section = element('section')
+        section.id = id
+        section.setAttribute('aria-labelledby', id + '-title')
+        const heading = element('div', '', 'heading')
+        const h2 = element('h2', title)
+        h2.id = id + '-title'
+        heading.append(h2)
+        const routes = element('div', '', 'sheet flows')
+        routes.append(...flows.map(renderFlow))
+        section.append(heading, element('p', intro, 'intro'), routes)
+        if (notes) {
+          const cards = element('div', '', 'notes')
+          for (const [name, description, keys] of notes) {
+            const card = element('article', '', 'note')
+            card.append(element('h3', name), element('p', description), references(keys))
+            cards.append(card)
+          }
+          section.append(cards)
+        }
+        if (table) section.append(renderTable(table, title))
+        document.getElementById('diagrams').append(section)
+
+        const group = element('details')
+        group.append(element('summary', title))
+        const index = element('div', '', 'index')
+        const allRows = [...(notes ?? []), ...(table ?? [])]
+        const keys = new Set(allRows.flatMap((row) => row[2]))
+        for (const key of keys) {
+          const path = element('p')
+          path.append(sourceLink(key), element('code', sources[key][1]))
+          index.append(path)
+        }
+        group.append(index)
+        document.getElementById('source-index').append(group)
+      }
+
+      // Direct child directories from the pinned Git tree.
+      const moduleDirectories = [
+        [
+          '桌面主进程',
+          'src/main',
+          '__mocks__ acp agent-cli-update agent-hooks agent-launch ai-vault-search ai-vault amp antigravity archive artifacts auggie automations avatar-generation azure-devops backend-desktop backend bitbucket bots browser-passwords browser claude-accounts claude-usage claude cli cline codebuddy codex-accounts codex-cli codex-usage codex command-code composio computer configuration-import connector-avatars connector-cloud copilot core-desktop crash-reporting credentials cursor-accounts cursor daemon devin diagnostics dock droid dsh editor emulator environment-doctor environment-providers ephemeral-vm external-conversations external-editors filesystem foreign-sqlite-readers ghostty git gitea github gitlab google goose grok-accounts grok hang-watchdog hermes host-oauth host-repo-catalog-snapshot host i18n ipc jcode jira jsonl-rpc keybindings kilo kimi kiro kitty lib linear link-preview linux-secret-service local-builds macos-keychain macos-permissions macos-update-requirement managed-agent-cli managed-data-accounts managed-server mcp-servers media memory menu mimo minimax muse-usage muse native-chat network node-runtime notebook notifications observability omp openclaude opencode-usage opencode opencode2 orca-profiles orcad perf-notices persistence pi plugins ports power preflight project-groups provider-process provider-relay providers pty qoder qwen-code rate-limits remote-layout-snapshot remote-policies repository-icons ripgrep runtime schema-validation server skills source-control speech sqlite ssh star-nag startup stats telemetry terminal-config-import text-generation tray uninstall updater usage utility-worker-host warp-themes webhooks window windows-dpapi windows worker-thread-child-process worker-threads workspace-hooks workspaces wsl zcode'
+        ],
+        [
+          '桌面渲染',
+          'src/renderer/src',
+          'app-shell assets attention component-fixtures components constants diagnostics hooks i18n lib runtime ssh startup store test-support web'
+        ],
+        [
+          '桌面界面组件',
+          'src/renderer/src/components',
+          '__mocks__ activity agent-cli-update agent-command-failure agent-hook-consent agent-session-continuation agent-workspace-trust agent app-rail artifacts automations bots browser-pane clipboard cmd-j comment-markdown contextual-tours crash-report dashboard-popout dashboard dictation diff-comments dismiss editor emulator-pane error-boundaries feature-tips feature-wall file-actions floating-terminal github-item-dialog github-project github gitlab-item-dialog gitlab host-picker icons integrations languages link-actions machine-identity macos-permissions macos-update-requirement maintenance managed-runtime mobile native-chat-recovery native-chat network new-workspace notes notifications onboarding orca-profiles orchestration pane-resize perf-notices pet plain-ssh-terminal plugins ports provider-accounts pull-request-page rail-page repo right-sidebar runtime-access script-editor session-search settings setup-guide shared sidebar skills source-control sparse ssh-authentication ssh-host-form ssh-host-recovery standalone-terminal star-nag stats status-bar tab-bar tab-group task-page terminal-pane terminal-quick-commands terminal ui unexpected-signout workspace-cleanup workspace-emoji workspace-space worktree-creation worktree-jump wsl-drive-project wsl-host-mark wsl-host-stopped wsl-move'
+        ],
+        [
+          'Preload',
+          'src/preload',
+          'api backend browser document-preview native-chat plugins renderer runtime usage'
+        ],
+        [
+          '共享协议与模型',
+          'src/shared',
+          '__fixtures__ __tests__ agent-accounts agent-conversations agent-hook-listener agent-icons agent-launch agent-session agent-status agent-usage ai-vault app-lifecycle archives artifacts attachment-text automations avatar-generation backend background-worker bitbucket bot-mascots bots browser cli clipboard collections color composio computer concurrency connectors crash-reporting desktop-distribution diagnostics document-preview editor-language editor emulator errors execution-host feature-education feedback file-access file-content file-import file-links file-listing file-preview file-review file-search file-watch file-write fixtures folder-workspaces git github gitlab google hashing hermes i18n identifiers jira json-stream keybindings linear markdown mcp-servers mcp mobile-bridge mobile-web-bundle native-chat network new-tab-menu new-workspace node-runtime notifications observability onboarding orca-profiles orcad-migration orchestration palette-match perf-notices pets plugins process-observation process-streams program-status project quick-open remote-runtime repository ripgrep rpc-contract runtime schema secure-storage settings shell sidebar-feed-client sidebar-list skills source-control source-scan speech status-bar styles telemetry terminal-themes terminal testing text-generation text-search text theme time-format timers ui-chrome uninstall updater validation web-client work-items workspace-attachments workspace-cards workspace-cleanup workspace-disk-space workspace-layout workspace-session workspace-setup workspace-view workspace worktree wsl-move'
+        ],
+        [
+          'Runtime 子系统',
+          'src/main/runtime',
+          '__fixtures__ agent-conversations agent-senders agent-session agent-state-rules artifacts browser-host browser client concurrency construction desktop-browser-bridge emulator events files hosts integrations mobile-cloud-relay mobile-desktop-relay orchestration push repositories rpc session-construction session-graph session-lifecycle session-tabs sidebar-inputs speech terminal view-facts workspaces'
+        ],
+        [
+          'Runtime RPC 方法',
+          'src/main/runtime/rpc/methods',
+          'accounts agent-conversations agent-hooks agent-launch artifacts automations browser client-events client-state clipboard computer connectors emulator files history host-management integrations link-preview mobile-delivery native-chat notifications orcad orchestration paired-server-asks pairing plugins preflight projects reference session-tabs sidebar-inputs skills source-control speech ssh structured-sessions terminal updater workspace-layout workspace-ports workspaces'
+        ],
+        [
+          'Daemon',
+          'src/main/daemon',
+          '__fixtures__ admission emulation endpoint executable-host fixtures health history launch observability permissions process-scopes protocol provider-relay providers pty-subprocess server sessions shell-readiness terminal-host tool-relay-front transport'
+        ],
+        [
+          'CLI',
+          'src/cli',
+          'accounts agents arguments artifacts automations bot-automation-eval bot-orchestration-eval bots browser computer diagnostics discovery dispatch emulator files google hosts jira linear mcp orchestration output plugins profiles projects references runtime screenshots server session-search skills slack specs speech tab-reference terminals webhooks workspace-ports workspace-selection workspaces'
+        ],
+        ['WSL Guest', 'src/wsl-guest', 'agent-hooks commands plugins transport'],
+        ['本地共享包', 'src/packages', 'process-host'],
+        [
+          '移动端',
+          'mobile/src',
+          'accounts agent-history agents app-move app-update automations bots browser components device-store diagnostics dictation drafts files home hooks host-catalog host-credentials host-descriptors host-folders host-screen host-update-notice i18n layout mcp-servers mobile-web-shell navigation new-workspace notifications onboarding pairing platform project-admission query session settings source-control stats storage style-scoping tasks terminal test-support theme transport worktree'
+        ],
+        [
+          '云端服务',
+          'cloud/apps',
+          'connector-wake push relay-edge relay-fence-broker relay-ingress relay'
+        ],
+        [
+          '云端共享包',
+          'cloud/packages',
+          'cloud-database connector-contract postgres-schema push-contract relay-contract'
+        ],
+        [
+          '原生组件',
+          'native',
+          'computer-use-linux computer-use-macos computer-use-windows journal-file-lock keyboard-layout-macos macos-menu-dead-key macos-shipit-scheduling menu-bar-macos notification-status-macos orca-sidecar orca-terminal-host process-footprint-macos provider-exec socket-owner-macos wayland-clipboard windows-agent-hook windows-cli-launcher windows-notifications windows-registry windows-security'
+        ],
+        [
+          '构建与运维脚本',
+          'config/scripts',
+          'acp archives artifact-storage assets bot-apps build-identity build ci cli-build component-fixtures daemon-protocol dependency-security desktop-build desktop-distribution development diagnostics dictation electron-installation git locale-catalog localization macos mobile-web-app mobile-web native-build node-resolution node-runtime node-server orcad-distribution package-manager performance plugin-authoring plugin-build preflight release remote-host-build runtime-verification skills static-analysis terminal-dependencies test-fixtures test-runtime tool-invocation typecheck web-build windows-apphang-repro workflow workspace-package-build workspace worktree-storage'
+        ],
+        ['测试', 'tests', 'component-fixtures e2e tools']
+      ]
+
+      for (const [label, root, directories] of moduleDirectories) {
+        const group = element('details')
+        const names = directories.split(' ')
+        group.append(element('summary', label + ' · ' + root + ' · ' + names.length))
+        const list = element('div', '', 'module-list')
+        for (const name of names) {
+          const link = element('a', name)
+          link.href = '../ref/orca/' + root + '/' + name + '/'
+          list.append(link)
+        }
+        group.append(list)
+        document.getElementById('tree-index').append(group)
+      }
+
+      const navLinks = [...document.querySelectorAll('nav a')]
+      function updateNavigation() {
+        const active = location.hash || '#overview'
+        for (const link of navLinks) {
+          if (link.hash === active) link.setAttribute('aria-current', 'location')
+          else link.removeAttribute('aria-current')
+        }
+      }
+      window.addEventListener('hashchange', updateNavigation)
+      updateNavigation()
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    </script>
+  </body>
+</html>
