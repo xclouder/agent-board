@@ -1692,19 +1692,13 @@
     "protocolBlockScreen": {
       "backToHosts": "返回主机列表",
       "getVersion": "获取 Orca {{version}}",
-      "mobileTooOldAppStore": "此主机需要更新版本的 Orca Mobile。请从 App Store 更新 Orca Mobile，然后重新连接此主机",
-      "mobileTooOldGooglePlay": "此主机需要更新版本的 Orca Mobile。请从 Google Play 更新 Orca Mobile，然后重新连接此主机",
       "mobileTooOldGitHubReleases": "此主机需要更新版本的 Orca Mobile。请从 GitHub Releases 更新 Orca Mobile，然后重新连接此主机",
-      "openAppStore": "打开 App Store",
-      "openGooglePlay": "打开 Google Play",
       "openGitHubReleases": "打开 GitHub Releases",
       "refreshRecoveryNote": "如果仍显示此消息，请移除此主机并重新配对",
       "refreshWorkspaceBody": "此主机的工作区缓存版本低于主机要求。请重新连接此主机，下载当前版本",
       "refreshWorkspaceTitle": "刷新移动端工作区",
       "updateMobileTitle": "更新 Orca Mobile",
       "updateRecoveryNote": "已经更新？请返回“主机”并刷新连接。如果仍显示此消息，请移除此主机并重新配对",
-      "workspaceNeedsUpdateAppStore": "此主机的移动端工作区需要更新版本的 Orca Mobile。请从 App Store 更新 Orca Mobile，然后重新连接此主机",
-      "workspaceNeedsUpdateGooglePlay": "此主机的移动端工作区需要更新版本的 Orca Mobile。请从 Google Play 更新 Orca Mobile，然后重新连接此主机",
       "workspaceNeedsUpdateGitHubReleases": "此主机的移动端工作区需要更新版本的 Orca Mobile。请从 GitHub Releases 更新 Orca Mobile，然后重新连接此主机"
     },
     "richMarkdownEditor": {
@@ -2024,6 +2018,7 @@
       "tailscaleHint": "检查 Tailscale"
     },
     "connectionPathLabel": {
+      "relay": "自建 Relay",
       "directLan": "直连 · LAN",
       "directTailscale": "直连 · Tailscale",
       "directViaLan": "通过 LAN 直连",
@@ -2473,7 +2468,7 @@
       "removeComputerFailed": "无法移除主机",
       "removeComputerTitle": "移除主机",
       "removeComputerMessage": "要移除“{{name}}”吗？之后可重新配对",
-      "sameNetworkOnly": "仅能在同一 Wi-Fi 或 Tailscale 下连接。如需随时随地连接，请在电脑上登录 Orca 并重新配对"
+      "sameNetworkOnlyPrivateRelay": "可在同一 Wi-Fi 或通过 Tailscale 连接。如需从外网连接，请在电脑上配置自建 Relay，再重新配对。"
     },
     "bottomBar": {
       "newWorkspace": "新建工作区"

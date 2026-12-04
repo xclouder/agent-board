@@ -24,6 +24,7 @@ import {
 } from '../../../shared/updater/automatic-update-mode'
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { applySettingsUpdateSideEffects } from './settings-update-side-effects'
+import { normalizePrivateRelaySettings } from '../../runtime/mobile-cloud-relay/authentication/self-hosted-relay'
 
 export async function handleSettingsSet(
   store: Store,
@@ -109,6 +110,13 @@ export async function handleSettingsSet(
       args.mobilePairingCustomAddresses
     )
   }
+  if ('mobilePrivateRelay' in args) {
+    const relay = normalizePrivateRelaySettings(args.mobilePrivateRelay)
+    if (args.mobilePrivateRelay !== null && !relay) {
+      throw new Error('Invalid private Relay URL or credential file path')
+    }
+    sanitizedArgs.mobilePrivateRelay = relay
+  }
   if (args.theme) {
     nativeTheme.themeSource = args.theme
   }
@@ -132,7 +140,8 @@ export async function handleSettingsSet(
   }
   const result =
     'alwaysForceDeleteWorktrees' in sanitizedArgs ||
-    'alwaysForceDeletePreservedBranches' in sanitizedArgs
+    'alwaysForceDeletePreservedBranches' in sanitizedArgs ||
+    'mobilePrivateRelay' in sanitizedArgs
       ? await store.updateSettingsAndFlush(sanitizedArgs, updateOptions)
       : store.updateSettings(sanitizedArgs, updateOptions)
   // Enter side effects synchronously after persisting so proxy request barriers activate before yielding.

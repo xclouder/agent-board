@@ -79,9 +79,8 @@ export default function MobilePage(): React.JSX.Element {
     showPairedDevices,
     stage
   } = useMobilePagePairedDevices({ stepIdx, setStepIdx })
-  const installQrUrl = useMobileInstallQr(stage, platform)
-  const { copyInstallUrl, openAndroidInstallGuide, openInstallUrl } =
-    useMobileInstallActions(platform)
+  const installQrUrl = useMobileInstallQr(stage)
+  const { copyInstallUrl, openInstallUrl } = useMobileInstallActions()
 
   const { generatePairing } = useMobilePairingGeneration({
     connectionMode,
@@ -351,7 +350,6 @@ export default function MobilePage(): React.JSX.Element {
       installQrUrl={installQrUrl}
       loadNetworkInterfaces={() => void loadNetworkInterfaces()}
       networkInterfaces={networkInterfaces}
-      openAndroidInstallGuide={openAndroidInstallGuide}
       openInstallUrl={openInstallUrl}
       pairAnotherDevice={pairAnotherDevice}
       pairLoading={pairLoading || awaitingPairingAddress}

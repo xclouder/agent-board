@@ -23,9 +23,10 @@ describe('a relayed phone minting its own server pairing', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-delegated-phone-offer-'))
+    const runtime = new OrcaRuntimeService()
     // Unpinned and loopback, as the desktop app's own server is until LAN pairing widens it.
     const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+      runtime,
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -107,6 +108,9 @@ describe('a relayed phone minting its own server pairing', () => {
       expect(registry.listDevices().filter((device) => device.scope === 'mobile')).toEqual([])
     } finally {
       await server.stop()
+      runtime.stopOrchestrationFederationRelay()
+      runtime.stopRestoredMailRedrive()
+      runtime.getExistingOrchestrationDb()?.close()
       rmSync(userDataPath, { recursive: true, force: true })
     }
   })

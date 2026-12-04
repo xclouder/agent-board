@@ -29,6 +29,8 @@ import { useMobilePairingAddressPreference } from '../../mobile/use-mobile-pairi
 import { usePairingOfferExpiry } from '../../mobile/use-pairing-offer-expiry'
 import { useMobileRelayMintRecovery } from '../../mobile/use-mobile-relay-status'
 import { MOBILE_SETTING_ANCHORS, shouldOpenMobilePairingAddress } from './mobile-pane-search'
+import { PrivateRelaySettingsForm } from './pairing/PrivateRelaySettingsForm'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 export function MobilePane(): React.JSX.Element {
   const t = useTranslate()
@@ -357,14 +359,17 @@ export function MobilePane(): React.JSX.Element {
           canGenerate={canMintMobilePairingOffer({ connectionMode, signedIn })}
           addressDisclosureForcedOpen={shouldOpenMobilePairingAddress(settingsSearchQuery)}
           connectionPathControl={
-            <MobilePairingConnectionOptions
-              value={connectionMode}
-              onChange={changeConnectionMode}
-              relayMintFailed={relayMintFailure != null && connectionMode === 'automatic'}
-              relayMintRetrying={
-                relayMintFailure != null && connectionMode === 'automatic' && loading
-              }
-            />
+            <>
+              <MobilePairingConnectionOptions
+                value={connectionMode}
+                onChange={changeConnectionMode}
+                relayMintFailed={relayMintFailure != null && connectionMode === 'automatic'}
+                relayMintRetrying={
+                  relayMintFailure != null && connectionMode === 'automatic' && loading
+                }
+              />
+              {!isWebClientLocation() ? <PrivateRelaySettingsForm /> : null}
+            </>
           }
           networkInterfaces={networkInterfaces}
           customAddresses={customAddresses}

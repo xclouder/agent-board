@@ -1361,10 +1361,27 @@
       "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
     },
     "mobile": {
-      "privateRelayDescription": "?????? Relay ???????",
-      "privateRelayTitle": "?? Relay",
-      "privateRelayUnconfigured": "?? ORCA_RELAY_URL ? AGENTBOARD_RELAY_TOKEN_FILE ????? Relay?",
-      "relayHostId": "Relay ?? ID"
+      "installFromReleases": "从项目发布页获取 AgentBoard Mobile，安装后在下方配对。",
+      "openReleases": "查看发布页",
+      "androidInstallHelp": "在手机上打开下载的 APK 并安装。",
+      "relayCredentialUnavailable": "Relay 主机凭据缺失或无效。",
+      "relayCredentialHelp": "请在移动端设置中检查主机凭据文件，然后重试。",
+      "privateRelayDescription": "通过自建 Relay 从其他网络连接到这台电脑。",
+      "privateRelayTitle": "自建 Relay",
+      "privateRelayUnconfigured": "在移动端设置中配置自建 Relay，即可从其他网络连接。",
+      "relayHostId": "Relay 主机 ID"
+    },
+    "privateRelay": {
+      "address": "Director 地址",
+      "browse": "浏览",
+      "configure": "配置自建 Relay",
+      "credentialFile": "主机凭据文件",
+      "invalidUrl": "请输入不带路径的 HTTPS 地址，例如 https://relay.example.com。",
+      "missingFile": "请选择主机凭据文件，或输入其完整路径。",
+      "restartHelp": "使用为此 Relay 主机 ID 签发的凭据。配置在重启后生效。",
+      "save": "保存 Relay 设置",
+      "saveFailed": "保存失败。请检查凭据文件是否为绝对路径，再试一次。",
+      "saved": "Relay 设置已保存，重启 AgentBoard 后生效。"
     },
     "computerUse": {
       "teamDisabled": "你的团队已关闭“计算机控制”"
@@ -9077,14 +9094,10 @@
           "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "Apple Store",
           "e7a3ae8c4e": "移动端",
           "174f4a3c6d": "用手机控制终端和代理",
           "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
           "d4f2b65f30": "在边栏中显示 Orca 手机端 快捷入口",
-          "installIntro": "从",
-          "installOutro": " 安装 Orca Mobile，然后在下方配对",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "显示 Orca 手机端按钮"
         },
         "NotificationsPane": {
@@ -16340,9 +16353,6 @@
           "pairThisMac": "配对此 Mac",
           "pairThisPc": "配对此 PC",
           "pairThisComputer": "配对此电脑",
-          "androidHelp": {
-            "guide": "安装指南"
-          },
           "openAppAndScan": "打开 Orca Mobile，点按 <strong>配对桌面</strong>，然后扫描二维码"
         },
         "MobilePage": {
@@ -16370,14 +16380,6 @@
           "96d651cb87": "终端会话",
           "93217b41c1": "工作树列表",
           "89c7713645": "Orca 手机主屏幕"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "下载 APK",
-              "openAppStore": "打开 App Store"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -16453,7 +16455,7 @@
           "blocked-title": "Windows 可能正在阻止 Orca Mobile",
           "blocked-description": "现有的入站阻止规则可能会覆盖配对例外，修复将移除此 Orca 应用的冲突 TCP 规则，然后在专用网络上允许端口 {{port}}",
           "repair": "修复防火墙访问权限",
-          "relay-note": "配对仍可通过 Orca Relay 进行 — 允许后只是额外获得更快的本地连接"
+          "relay-note": "配对仍可通过自建 Relay 进行。允许后可使用更快的本地连接。"
         },
         "MobileRelayMintFailureNotice": {
           "retryingTitle": "正在重试 Orca Relay…",
@@ -16466,8 +16468,6 @@
           "retrying": "正在重试…",
           "retry": "重试 Relay",
           "copyDiagnostics": "复制诊断信息",
-          "reconnectTitle": "你的 Orca 账户会话已过期",
-          "reconnectBody": "请重新登录以使用 Orca Relay，或通过 Tailscale 或同一 Wi‑Fi 使用局域网配对",
           "notEntitledTitle": "此 Orca 账户不包含 Orca Relay",
           "rateLimitedBody": "Orca Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对"
         },

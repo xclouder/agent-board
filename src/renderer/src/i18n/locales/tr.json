@@ -10011,10 +10011,6 @@
           "5f539ff331": "Eşleştirilmiş Cihazlar"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Orca Mobile'ı",
-          "installOutro": " üzerinden yükleyin, ardından aşağıdan eşleştirin.",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
           "682293cadf": "Sol kenar çubuğunun üst kısmında Orca Mobile düğmesini gösterin.",
@@ -17247,9 +17243,6 @@
           "pairThisComputer": "Bu bilgisayarı eşleştirin.",
           "directAddressDisclosure": "Yerel bağlantı",
           "directAddressHint": "İsteğe bağlı. Telefonunuzun yakındayken kullanması gereken Wi-Fi veya Tailscale adresini seçin; genellikle Relay'den daha hızlıdır. Uzaktayken Relay yine çalışır.",
-          "androidHelp": {
-            "guide": "Kurulum kılavuzu"
-          },
           "openAppAndScan": "Orca Mobile'ı açın, <strong>Masaüstünü Eşleştir</strong> seçeneğine dokunun ve kodu tarayın."
         },
         "MobilePage": {
@@ -17277,14 +17270,6 @@
           "96d651cb87": "Terminal oturumu",
           "93217b41c1": "Worktree listesi",
           "89c7713645": "Orca Mobile ana ekranı"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK indir",
-              "openAppStore": "App Store'u aç"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -17373,8 +17358,6 @@
           "retrying": "Yeniden deneniyor…",
           "retry": "Relay'i yeniden dene",
           "copyDiagnostics": "Tanılama bilgilerini kopyala",
-          "reconnectTitle": "Orca hesap oturumunuzun süresi doldu.",
-          "reconnectBody": "Orca Relay'i kullanmak için tekrar oturum açın veya Tailscale ya da aynı Wi-Fi üzerinden eşleştirmek için Yerel Ağı kullanın.",
           "notEntitledTitle": "Orca Relay bu Orca hesabına dahil değil.",
           "rateLimitedBody": "Orca Relay meşgul. Bir dakika bekleyip yeniden deneyin veya Tailscale ya da aynı Wi‑Fi üzerinden eşleştirmek için LAN kullanın."
         },

@@ -1692,19 +1692,13 @@
     "protocolBlockScreen": {
       "backToHosts": "返回主機清單",
       "getVersion": "取得 Orca {{version}}",
-      "mobileTooOldAppStore": "此主機需要較新版本的 Orca Mobile。請從 App Store 更新 Orca Mobile，再重新連線至此主機。",
-      "mobileTooOldGooglePlay": "此主機需要較新版本的 Orca Mobile。請從 Google Play 更新 Orca Mobile，再重新連線至此主機。",
       "mobileTooOldGitHubReleases": "此主機需要較新版本的 Orca Mobile。請從 GitHub Releases 更新 Orca Mobile，再重新連線至此主機。",
-      "openAppStore": "開啟 App Store",
-      "openGooglePlay": "開啟 Google Play",
       "openGitHubReleases": "開啟 GitHub Releases",
       "refreshRecoveryNote": "如果仍顯示此訊息，請移除此主機並重新配對。",
       "refreshWorkspaceBody": "此主機的工作區快取版本低於主機要求的版本。請重新連線至此主機，以下載目前版本。",
       "refreshWorkspaceTitle": "重新整理行動版工作區",
       "updateMobileTitle": "更新 Orca Mobile",
       "updateRecoveryNote": "已經更新了嗎？請返回「主機」並重新整理連線。如果仍顯示此訊息，請移除此主機並重新配對。",
-      "workspaceNeedsUpdateAppStore": "此主機的行動版工作區需要較新版本的 Orca Mobile。請從 App Store 更新 Orca Mobile，再重新連線至此主機。",
-      "workspaceNeedsUpdateGooglePlay": "此主機的行動版工作區需要較新版本的 Orca Mobile。請從 Google Play 更新 Orca Mobile，再重新連線至此主機。",
       "workspaceNeedsUpdateGitHubReleases": "此主機的行動版工作區需要較新版本的 Orca Mobile。請從 GitHub Releases 更新 Orca Mobile，再重新連線至此主機。"
     },
     "richMarkdownEditor": {
@@ -2024,6 +2018,7 @@
       "tailscaleHint": "檢查 Tailscale"
     },
     "connectionPathLabel": {
+      "relay": "自架 Relay",
       "directLan": "直接連線 · LAN",
       "directTailscale": "直接連線 · Tailscale",
       "directViaLan": "透過 LAN 直接連線",
@@ -2472,7 +2467,7 @@
       "removeComputerFailed": "無法移除主機",
       "removeComputerTitle": "移除主機",
       "removeComputerMessage": "要移除「{{name}}」嗎？之後可重新配對。",
-      "sameNetworkOnly": "僅能在同一 Wi-Fi 或 Tailscale 下連線。若要隨時隨地連線，請在電腦上登入並重新配對"
+      "sameNetworkOnlyPrivateRelay": "可在同一 Wi-Fi 或透過 Tailscale 連線。如需從外部網路連線，請在電腦上設定自架 Relay，再重新配對。"
     },
     "bottomBar": {
       "newWorkspace": "新工作區"

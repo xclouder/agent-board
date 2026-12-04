@@ -10008,10 +10008,6 @@
           "5f539ff331": "Gekoppelte Geräte"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Installiere Orca Mobile aus dem",
-          "installOutro": ", dann kopple es unten.",
-          "androidApkLabel": "Android-APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminals und Agenten vom Smartphone aus steuern.",
           "682293cadf": "Die Orca Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
@@ -17247,9 +17243,6 @@
           "pairThisComputer": "Diesen Computer koppeln.",
           "directAddressDisclosure": "Lokale Verbindung",
           "directAddressHint": "Optional. Die WLAN- oder Tailscale-Adresse auswählen, die das Smartphone in der Nähe verwenden soll – meist schneller als Relay. Relay funktioniert auch unterwegs.",
-          "androidHelp": {
-            "guide": "Installationsanleitung"
-          },
           "openAppAndScan": "Orca Mobile öffnen, auf <strong>Desktop koppeln</strong> tippen und den Code scannen."
         },
         "MobilePage": {
@@ -17277,14 +17270,6 @@
           "96d651cb87": "Terminal-Sitzung",
           "93217b41c1": "Worktree-Liste",
           "89c7713645": "Orca Mobile-Startbildschirm"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK herunterladen",
-              "openAppStore": "App Store öffnen"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -17373,8 +17358,6 @@
           "retrying": "Wird erneut versucht…",
           "retry": "Relay erneut versuchen",
           "copyDiagnostics": "Diagnosedaten kopieren",
-          "reconnectTitle": "Die Sitzung des Orca-Kontos ist abgelaufen.",
-          "reconnectBody": "Erneut anmelden, um Orca Relay zu nutzen, oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
           "notEntitledTitle": "Orca Relay ist in diesem Orca-Konto nicht enthalten.",
           "rateLimitedBody": "Orca Relay ist ausgelastet. Eine Minute warten und erneut versuchen oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln."
         },

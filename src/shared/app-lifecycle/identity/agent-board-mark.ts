@@ -1,0 +1,3 @@
+export const AGENT_BOARD_MARK_VIEW_BOX = '0 0 28 28'
+export const AGENT_BOARD_MARK_PATH = 'M3.6 22.4 11.6 6.3a2.7 2.7 0 0 1 4.8 0l8 16.1M7.1 16.9h9.2'
+export const AGENT_BOARD_MARK_STROKE_WIDTH = 3.2

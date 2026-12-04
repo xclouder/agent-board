@@ -10392,10 +10392,6 @@
           "5f539ff331": "Сопряжённые устройства"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Установите Orca Mobile из",
-          "installOutro": ", затем выполните сопряжение ниже.",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Мобильный доступ",
           "174f4a3c6d": "Управляйте терминалами и агентами с телефона.",
           "682293cadf": "Показывать кнопку Orca Mobile вверху левой боковой панели.",
@@ -17761,9 +17757,6 @@
           "pairThisComputer": "Подключите этот компьютер.",
           "directAddressDisclosure": "Локальное подключение",
           "directAddressHint": "Необязательно. Выберите адрес Wi‑Fi или Tailscale для подключения телефона поблизости — обычно это быстрее Relay. Вдали от компьютера Relay продолжит работать.",
-          "androidHelp": {
-            "guide": "Инструкция по установке"
-          },
           "openAppAndScan": "Откройте Orca Mobile, нажмите <strong>Подключить компьютер</strong> и отсканируйте код."
         },
         "MobilePage": {
@@ -17791,14 +17784,6 @@
           "96d651cb87": "Сессия терминала",
           "93217b41c1": "Список рабочих деревьев",
           "89c7713645": "Главный экран Orca Mobile"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "Скачать APK",
-              "openAppStore": "Открыть App Store"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -17887,8 +17872,6 @@
           "retrying": "Повторная попытка…",
           "retry": "Повторить через Relay",
           "copyDiagnostics": "Копировать диагностику",
-          "reconnectTitle": "Срок сессии вашей учётной записи Orca истёк.",
-          "reconnectBody": "Войдите снова для использования Orca Relay или выберите LAN для сопряжения через Tailscale либо общую сеть Wi‑Fi.",
           "notEntitledTitle": "Для этой учётной записи Orca доступ к Orca Relay не предусмотрен.",
           "rateLimitedBody": "Orca Relay занят. Подождите минуту и повторите попытку или используйте LAN для сопряжения через Tailscale либо общую сеть Wi‑Fi."
         },

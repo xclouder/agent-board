@@ -332,8 +332,8 @@ export function MobileHomeScreen() {
                   actionTarget.relay
                     ? null
                     : t(
-                        'home.screen.sameNetworkOnly',
-                        'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.'
+                        'home.screen.sameNetworkOnlyPrivateRelay',
+                        'Connects on the same Wi-Fi or Tailscale. For remote access, configure a private Relay on your computer and pair again.'
                       )
                 ]
                   .filter(Boolean)

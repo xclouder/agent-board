@@ -50,8 +50,8 @@ export function MobileRelayMintFailureNotice({
         )
       : reconnectRequired
         ? t(
-            'auto.components.mobile.MobileRelayMintFailureNotice.reconnectTitle',
-            'Your Orca account session expired.'
+            'settings.mobile.relayCredentialUnavailable',
+            'The Relay host token is missing or invalid.'
           )
         : notEntitled
           ? t(
@@ -74,8 +74,8 @@ export function MobileRelayMintFailureNotice({
         )
       : reconnectRequired
         ? t(
-            'auto.components.mobile.MobileRelayMintFailureNotice.reconnectBody',
-            'Sign in again to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+            'settings.mobile.relayCredentialHelp',
+            'Check the host token file in Mobile settings and try again.'
           )
         : notEntitled
           ? t(

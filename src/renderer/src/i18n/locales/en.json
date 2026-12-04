@@ -2155,10 +2155,28 @@
       "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue."
     },
     "mobile": {
-      "privateRelayUnconfigured": "Set ORCA_RELAY_URL and AGENTBOARD_RELAY_TOKEN_FILE to use a private Relay.",
+      "installFromReleases": "Install AgentBoard Mobile from the project releases, then pair below.",
+      "openReleases": "Open releases",
+      "androidInstallHelp": "Open the downloaded APK on your phone to install it.",
+      "relayCredentialUnavailable": "The Relay host token is missing or invalid.",
+      "relayCredentialHelp": "Check the host token file in Mobile settings and try again.",
+      "privateRelayUnconfigured": "Configure a private Relay in Mobile settings to connect from another network.",
       "privateRelayDescription": "Connect from another network through your configured Relay.",
       "privateRelayTitle": "Private Relay",
       "relayHostId": "Relay host ID"
+    },
+    "privateRelay": {
+      "address": "Director URL",
+      "addressPlaceholder": "https://relay.example.com",
+      "browse": "Browse",
+      "configure": "Configure private Relay",
+      "credentialFile": "Host token file",
+      "invalidUrl": "Enter an HTTPS address with no path, such as https://relay.example.com.",
+      "missingFile": "Choose the host token file or enter its full path.",
+      "restartHelp": "Use a token issued for this Relay host ID. Changes take effect after a restart.",
+      "save": "Save Relay settings",
+      "saveFailed": "Could not save. Check that the token file path is absolute and try again.",
+      "saved": "Relay settings saved. Restart AgentBoard to apply them."
     },
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."
@@ -10210,10 +10228,6 @@
           "5f539ff331": "Paired devices"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Install Orca Mobile from the",
-          "installOutro": ", then pair below.",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Mobile",
           "174f4a3c6d": "Control terminals and agents from your phone.",
           "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
@@ -17483,9 +17497,6 @@
           "pairThisComputer": "Pair this computer.",
           "directAddressDisclosure": "Local connection",
           "directAddressHint": "Optional. Pick the Wi‑Fi or Tailscale address your phone should use when nearby — usually faster than Relay. Relay still works when you’re away.",
-          "androidHelp": {
-            "guide": "Install guide"
-          },
           "openAppAndScan": "Open Orca Mobile, tap <strong>Pair Desktop</strong>, and scan the code."
         },
         "MobilePage": {
@@ -17513,14 +17524,6 @@
           "96d651cb87": "Terminal session",
           "93217b41c1": "Worktree list",
           "89c7713645": "Orca Mobile home screen"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "Download APK",
-              "openAppStore": "Open App Store"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -17596,7 +17599,7 @@
           "blocked-title": "Windows may be blocking Orca Mobile",
           "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Orca app, then allows port {{port}} on Private networks.",
           "repair": "Repair firewall access",
-          "relay-note": "Pairing still works over Orca Relay — allowing this only adds the faster local connection."
+          "relay-note": "Pairing still works over a private Relay — allowing this only adds the faster local connection."
         },
         "MobileRelayMintFailureNotice": {
           "retryingTitle": "Retrying Orca Relay…",
@@ -17609,8 +17612,6 @@
           "retrying": "Retrying…",
           "retry": "Retry Relay",
           "copyDiagnostics": "Copy diagnostics",
-          "reconnectTitle": "Your Orca account session expired.",
-          "reconnectBody": "Sign in again to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
           "notEntitledTitle": "Orca Relay isn’t included with this Orca account.",
           "rateLimitedBody": "Orca Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
         },

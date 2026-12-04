@@ -2,6 +2,7 @@ import type { AgentLaunchChoices } from '../agent-launch/choices/agent-launch-ch
 import type { TelemetrySettings } from '../telemetry/telemetry-settings-types'
 import type { BrowserProfileScope } from '../browser/profiles/browser-profile-scope'
 import type { GlobalSettingsBase } from './global-settings-base'
+import type { PrivateRelaySettings } from '../remote-runtime/relay/private-relay-settings'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { OrcaWorkspaceLayout } from '../worktree/paths/orca-workspace-layout'
 import type { GitHubProjectSettings } from '../github/projects/project-types'
@@ -430,6 +431,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   mobilePairingConnectionMode?: 'automatic' | 'local-only'
   /** Explicit custom address restored when generating future mobile pairing codes. */
   mobilePairingCustomAddress?: string | null
+  mobilePrivateRelay?: PrivateRelaySettings | null
   /** Saved custom addresses available in both mobile pairing pickers. */
   mobilePairingCustomAddresses?: string[]
   /** Share this computer: interface picked for "Another device", kept while it is briefly disconnected. */

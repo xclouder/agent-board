@@ -9703,10 +9703,6 @@
           "283bebb198": "Configurações MCP"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Instale o Orca Mobile pela",
-          "installOutro": ", depois pareie abaixo.",
-          "androidApkLabel": "APK do Android",
           "e7a3ae8c4e": "Mobile",
           "174f4a3c6d": "Controle terminais e agentes a partir do seu celular.",
           "682293cadf": "Mostra o botão do Orca Mobile no topo da barra lateral esquerda.",
@@ -18938,9 +18934,6 @@
           "pairThisComputer": "Pareie este computador.",
           "directAddressDisclosure": "Conexão local",
           "directAddressHint": "Opcional. Escolha o endereço de Wi‑Fi ou Tailscale que seu celular deve usar quando estiver por perto — geralmente mais rápido que o Relay. O Relay ainda funciona quando você estiver fora.",
-          "androidHelp": {
-            "guide": "Guia de instalação"
-          },
           "openAppAndScan": "Abra o Orca Mobile, toque em <strong>Parear Desktop</strong> e escaneie o código."
         },
         "WindowsFirewallNotice": {
@@ -18983,8 +18976,6 @@
           "retrying": "Tentando novamente…",
           "retry": "Tentar Relay novamente",
           "copyDiagnostics": "Copiar diagnósticos",
-          "reconnectTitle": "Sua sessão da conta Orca expirou.",
-          "reconnectBody": "Entre novamente para usar o Orca Relay, ou use a LAN para parear pelo Tailscale ou o mesmo Wi‑Fi.",
           "notEntitledTitle": "O Orca Relay não está incluído nesta conta Orca.",
           "rateLimitedBody": "O Orca Relay está ocupado. Aguarde um minuto e tente novamente ou use a LAN para parear pelo Tailscale ou pela mesma rede Wi‑Fi."
         },
@@ -19013,14 +19004,6 @@
           "add-custom": "Adicionar endereço personalizado…",
           "custom-section": "Personalizado",
           "remove-custom": "Remover {{address}}"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "Baixar APK",
-              "openAppStore": "Abrir App Store"
-            }
-          }
         },
         "PhoneCarousel": {
           "96d651cb87": "Sessão de terminal",

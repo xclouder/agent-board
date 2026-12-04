@@ -336,7 +336,9 @@ module.exports = {
     // Cloud services deploy separately; their sources are not desktop runtime resources.
     '!cloud{,/**/*}',
     // Release archives and other build staging are not runtime resources.
+    '!dist{,/**/*}',
     '!.build{,/**/*}',
+    '!ref{,/**/*}',
     // Worktree-local build, typecheck, test, and lint caches are development inputs.
     '!.cache{,/**/*}',
     '!.tmp{,/**/*}',
@@ -371,6 +373,7 @@ module.exports = {
     '!out/web{,/**/*}',
     // Local dev Electron.app caches (~270MB/branch) and dev-only native/fixture outputs must not enter packaged builds.
     '!out/electron-dev{,/**/*}',
+    '!out/dev-instance.json',
     '!out/native{,/**/*}',
     '!out/packages{,/**/*}',
     // extraResources already ships relay; duplicating it in asar added 14MB and let script-heuristic quarantine gut the whole archive (#20966/#20972).

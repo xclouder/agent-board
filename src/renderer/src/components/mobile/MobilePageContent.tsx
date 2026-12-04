@@ -4,7 +4,6 @@ import { HeroFlow, type Platform, type StepIndex } from './MobileHero'
 import { HeroIntro } from './MobileHeroIntro'
 import { HeroPaired } from './MobileHeroPairedDevices'
 import type { PairedMobileDevice } from './paired-mobile-devices'
-import { getInstallCopy } from './mobile-platform-copy'
 import type { MobilePageStage } from './mobile-page-stage'
 import { MobilePageToolbar } from './MobilePageToolbar'
 import { PhoneCarousel } from './PhoneCarousel'
@@ -30,7 +29,6 @@ type MobilePageContentProps = {
   installQrUrl: string | null
   loadNetworkInterfaces: () => void
   networkInterfaces: PairingNetworkInterface[]
-  openAndroidInstallGuide: () => void
   openInstallUrl: () => void
   pairAnotherDevice: () => void
   pairLoading: boolean
@@ -76,7 +74,6 @@ export function MobilePageContent({
   installQrUrl,
   loadNetworkInterfaces,
   networkInterfaces,
-  openAndroidInstallGuide,
   openInstallUrl,
   pairAnotherDevice,
   pairLoading,
@@ -127,8 +124,6 @@ export function MobilePageContent({
               platform={platform}
               onPlatformChange={setPlatform}
               installQrUrl={installQrUrl}
-              installCopy={getInstallCopy(platform, t)}
-              onOpenAndroidInstallGuide={openAndroidInstallGuide}
               onOpenInstallUrl={openInstallUrl}
               onCopyInstallUrl={copyInstallUrl}
               pairQrDataUrl={pairQrDataUrl}

@@ -14,7 +14,9 @@ node scripts/issue-host-token.mjs token relay-signing.pem https://relay.example.
 
 In Windows PowerShell, pipe the script output to `Set-Content -Encoding ASCII` to write `jwks.json` and `host.jwt`.
 
-On the execution host set `ORCA_RELAY_URL` to your Relay's Director origin and `AGENTBOARD_RELAY_TOKEN_FILE` to the absolute path of `host.jwt`. Restart AgentBoard, select Private Relay, and create a pairing code. Keep the signing key on the issuer and replace the host token file before it expires. The Relay still verifies the signed token and the paired client uses the original end-to-end encrypted protocol.
+In AgentBoard desktop, open **Settings → Mobile → Configure private Relay**. Enter the Director's HTTPS origin, choose `host.jwt`, and save. Restart AgentBoard, select Private Relay, and create a pairing code.
+
+For a headless host or a launch-time override, set `ORCA_RELAY_URL` to the Director origin and `AGENTBOARD_RELAY_TOKEN_FILE` to the absolute path of `host.jwt`. When both variables are valid, the host uses them before saved settings. Keep the signing key on the issuer and replace `host.jwt` before it expires.
 
 ## Relay architecture
 

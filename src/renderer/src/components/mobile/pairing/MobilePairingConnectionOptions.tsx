@@ -80,7 +80,7 @@ export function MobilePairingConnectionOptions({
   const relayDescription = relayUnavailable
     ? t(
         'settings.mobile.privateRelayUnconfigured',
-        'Set ORCA_RELAY_URL and AGENTBOARD_RELAY_TOKEN_FILE to use a private Relay.'
+        'Configure a private Relay in Mobile settings to connect from another network.'
       )
     : t(
         'settings.mobile.privateRelayDescription',

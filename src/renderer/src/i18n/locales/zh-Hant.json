@@ -1941,10 +1941,27 @@
       "signInFailedDetail": "瀏覽器仍已開啟該頁面。請在該處登入以繼續。"
     },
     "mobile": {
-      "privateRelayDescription": "?????? Relay ???????",
-      "privateRelayTitle": "?? Relay",
-      "privateRelayUnconfigured": "?? ORCA_RELAY_URL ? AGENTBOARD_RELAY_TOKEN_FILE ????? Relay?",
-      "relayHostId": "Relay ?? ID"
+      "installFromReleases": "從專案發行頁取得 AgentBoard Mobile，安裝後在下方配對。",
+      "openReleases": "開啟發行頁",
+      "androidInstallHelp": "在手機上開啟下載的 APK 並安裝。",
+      "relayCredentialUnavailable": "Relay 主機憑證遺失或無效。",
+      "relayCredentialHelp": "請在行動裝置設定中檢查主機憑證檔案後再試一次。",
+      "privateRelayDescription": "透過自架 Relay 從其他網路連線到這台電腦。",
+      "privateRelayTitle": "自架 Relay",
+      "privateRelayUnconfigured": "在行動裝置設定中設定自架 Relay，即可從其他網路連線。",
+      "relayHostId": "Relay 主機 ID"
+    },
+    "privateRelay": {
+      "address": "Director 位址",
+      "browse": "瀏覽",
+      "configure": "設定自架 Relay",
+      "credentialFile": "主機憑證檔案",
+      "invalidUrl": "請輸入未包含路徑的 HTTPS 位址，例如 https://relay.example.com。",
+      "missingFile": "請選取主機憑證檔案，或輸入其完整路徑。",
+      "restartHelp": "使用為此 Relay 主機 ID 簽發的憑證。設定會在重新啟動後生效。",
+      "save": "儲存 Relay 設定",
+      "saveFailed": "儲存失敗。請確認憑證檔案使用絕對路徑，再試一次。",
+      "saved": "Relay 設定已儲存，重新啟動 AgentBoard 後生效。"
     },
     "computerUse": {
       "teamDisabled": "你的團隊已關閉電腦控制。"
@@ -9852,10 +9869,6 @@
           "5f539ff331": "配對裝置"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "安裝 Orca Mobile，請前往",
-          "installOutro": "，然後在下方配對。",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "行動版",
           "174f4a3c6d": "透過手機控制終端機和代理程式。",
           "682293cadf": "在左側邊欄頂部顯示 Orca Mobile 按鈕。",
@@ -17054,9 +17067,6 @@
           "pairThisComputer": "配對這台電腦。",
           "directAddressDisclosure": "本機連線",
           "directAddressHint": "可選。選擇手機在附近（同一 Wi‑Fi 或 Tailscale）時使用的位址，通常比 Relay 更快。外出時仍走 Relay。",
-          "androidHelp": {
-            "guide": "安裝指南"
-          },
           "openAppAndScan": "開啟 Orca Mobile，點選 <strong>配對電腦</strong>，然後掃描 QR 碼。"
         },
         "MobilePage": {
@@ -17084,14 +17094,6 @@
           "96d651cb87": "終端機工作階段",
           "93217b41c1": "工作樹清單",
           "89c7713645": "Orca Mobile 主螢幕"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "下載 APK",
-              "openAppStore": "開啟 App Store"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -17167,7 +17169,7 @@
           "blocked-title": "Windows 可能正在阻止 Orca Mobile",
           "blocked-description": "現有的連入封鎖規則可能會覆寫配對例外。修復將移除此 Orca 應用程式的衝突 TCP 規則，然後在私人網路上允許連接埠 {{port}}。",
           "repair": "修復防火牆存取權限",
-          "relay-note": "配對仍可透過 Orca Relay 進行 — 允許後只是額外獲得更快的本機連線。"
+          "relay-note": "配對仍可透過自架 Relay 進行。允許後可使用更快的本機連線。"
         },
         "MobileRelayMintFailureNotice": {
           "retryingTitle": "正在重試 Orca Relay…",
@@ -17180,8 +17182,6 @@
           "retrying": "正在重試…",
           "retry": "重試 Relay",
           "copyDiagnostics": "複製診斷",
-          "reconnectTitle": "你的 Orca 帳戶工作階段已過期。",
-          "reconnectBody": "再次登入使用 Orca Relay，或使用 LAN 透過 Tailscale 或相同 Wi-Fi 進行配對。",
           "notEntitledTitle": "此 Orca 帳戶不包含 Orca Relay。",
           "rateLimitedBody": "Orca Relay 正忙。請等待一分鐘再重試，或使用 LAN 透過 Tailscale 或同一 Wi‑Fi 配對。"
         },

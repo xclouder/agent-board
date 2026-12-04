@@ -20,6 +20,7 @@ import {
 import { setRemotePushEnabled } from '../src/notifications/push-registration'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
 import { useThemedStyles } from '../src/theme/themed-styles'
+import { PRODUCT_NAME } from '../../src/shared/app-lifecycle/identity/product-brand'
 
 export default function MobileOnboardingScreen() {
   const params = useLocalSearchParams<{
@@ -156,7 +157,7 @@ function MobileOnboardingFlow({
     <SafeAreaView style={styles.container}>
       <View style={styles.brandRow}>
         <OrcaLogo size={22} />
-        <Text style={styles.brandName}>Orca</Text>
+        <Text style={styles.brandName}>{PRODUCT_NAME}</Text>
         {steps.length > 1 ? (
           <View
             accessible

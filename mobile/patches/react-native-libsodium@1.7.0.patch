@@ -1,3 +1,16 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 49282df744daa7ba04f3ae97d14731818a47e772..5c5139534648a6291549d05683635f4ebbd82759 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -45,7 +45,7 @@ static def findNodeModules(baseDir) {
+   throw new GradleException("react-native-libsodium: Failed to find node_modules path")
+ }
+ 
+-def nodeModules = findNodeModules(projectDir)
++def nodeModules = findNodeModules(projectDir).replace('\\', '/')
+ 
+ android {
+   ndkVersion getExtOrDefault("ndkVersion")
 diff --git a/ios/Libsodium.mm b/ios/Libsodium.mm
 index fbc745de0b351ca6193930a5682e5fa44589e8bf..7f75eaa3e62230435bd634882cdb98cd38ced0b6 100644
 --- a/ios/Libsodium.mm

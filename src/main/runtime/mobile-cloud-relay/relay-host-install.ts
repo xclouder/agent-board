@@ -2,6 +2,7 @@
 import { getSelfHostedRelayConfig } from './authentication/self-hosted-relay'
 import type { OrcaRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type { MobileRelayStatusPublisher } from '../../../shared/remote-runtime/relay/mobile-relay-status'
+import type { PrivateRelaySettings } from '../../../shared/remote-runtime/relay/private-relay-settings'
 import type { DesktopRelayService } from './desktop-relay-service'
 import { createDesktopRelayServiceInstaller } from './desktop-relay-service-installer'
 
@@ -10,6 +11,7 @@ export type RelayHostOptions = {
   /** This host's own data folder and pairing keys. */
   userDataPath: string
   appVersion: string
+  privateRelaySettings?: PrivateRelaySettings | null
   // App-owned fetchers must not run ahead of the persisted proxy.
   whenNetworkReady: Promise<unknown>
   /** Quitting or relaunching: nothing new starts. */
@@ -18,6 +20,7 @@ export type RelayHostOptions = {
 }
 
 export type RelayHost = {
+  configured: boolean
   /** Quit or relaunch: close now without looking like a sign-out. */
   fence: () => void
   /** Sleep can expire the token with no retry timer; wake is the recovery opportunity. */
@@ -28,13 +31,13 @@ export type RelayHost = {
 
 /** Starts once RPC has its pairing identity; retries installation on pairing demand. */
 export function installRelayHost(options: RelayHostOptions): RelayHost {
+  const authConfig = getSelfHostedRelayConfig(options.privateRelaySettings)
   let service: DesktopRelayService | null = null
   const installer = createDesktopRelayServiceInstaller({
     runtimeRpc: options.runtimeRpc,
     whenNetworkReady: options.whenNetworkReady,
     isFenced: options.isFenced,
     create: async () => {
-      const authConfig = getSelfHostedRelayConfig()
       if (!authConfig) {
         return null
       }
@@ -54,6 +57,7 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
   options.runtimeRpc.setMobileRelayPairingProviderInstaller(() => installer.ensure())
   void installer.ensure()
   return {
+    configured: authConfig !== null,
     fence: () => service?.fenceAndCloseNow(),
     ensureLive: () => service?.ensureLive(),
     stop: () => {

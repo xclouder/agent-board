@@ -9178,14 +9178,10 @@
           "5f539ff331": "페어링된 기기"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "앱스토어",
           "e7a3ae8c4e": "모바일",
           "174f4a3c6d": "휴대폰에서 터미널과 에이전트를 제어하세요.",
           "682293cadf": "왼쪽 사이드바 상단에 Orca Mobile 버튼을 표시합니다.",
           "d4f2b65f30": "사이드바에 Orca Mobile 바로가기를 표시합니다.",
-          "installIntro": "다음 스토어에서 Orca Mobile 설치",
-          "installOutro": "하고 아래에서 페어링하세요.",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "Orca Mobile 버튼 표시"
         },
         "NotificationsPane": {
@@ -16469,9 +16465,6 @@
           "pairThisMac": "이 Mac을 페어링하세요.",
           "pairThisPc": "이 PC를 페어링하세요.",
           "pairThisComputer": "이 컴퓨터를 페어링하세요.",
-          "androidHelp": {
-            "guide": "설치 가이드"
-          },
           "openAppAndScan": "Orca Mobile을 열고 <strong>데스크톱 페어링</strong>을 탭한 다음 코드를 스캔하세요."
         },
         "MobilePage": {
@@ -16499,14 +16492,6 @@
           "96d651cb87": "터미널 세션",
           "93217b41c1": "워크트리 목록",
           "89c7713645": "Orca 모바일 홈 화면"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK 다운로드",
-              "openAppStore": "App Store 열기"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -16595,8 +16580,6 @@
           "retrying": "다시 시도 중…",
           "retry": "릴레이 다시 시도",
           "copyDiagnostics": "진단 복사",
-          "reconnectTitle": "Orca 계정 세션이 만료되었습니다.",
-          "reconnectBody": "Orca Relay를 사용하려면 다시 로그인하거나 LAN을 사용하여 Tailscale 또는 동일한 Wi-Fi를 통해 페어링하세요.",
           "notEntitledTitle": "이 Orca 계정에는 Orca Relay가 포함되어 있지 않습니다.",
           "rateLimitedBody": "Orca Relay가 사용 중입니다. 1분 정도 기다렸다가 다시 시도하거나, LAN을 사용해 Tailscale 또는 동일한 Wi‑Fi로 페어링하세요."
         },

@@ -1,14 +1,33 @@
 import { readFile } from 'node:fs/promises'
+import { isAbsolute } from 'node:path'
 import { cleanCloudServiceOrigin } from '../../../../shared/network/cloud-service-url'
+import type { PrivateRelaySettings } from '../../../../shared/remote-runtime/relay/private-relay-settings'
 import type { OrcaCloudAuthConfig } from '../../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 
-export type SelfHostedRelayConfig = { relayDirectorUrl: string; credentialFile: string }
-export type RelayHostConfig = OrcaCloudAuthConfig | SelfHostedRelayConfig
+export type RelayHostConfig = OrcaCloudAuthConfig | PrivateRelaySettings
 
-export function getSelfHostedRelayConfig(env = process.env): SelfHostedRelayConfig | null {
+export function normalizePrivateRelaySettings(value: unknown): PrivateRelaySettings | null {
+  if (!value || typeof value !== 'object') {
+    return null
+  }
+  const url = 'relayDirectorUrl' in value ? value.relayDirectorUrl : undefined
+  const path = 'credentialFile' in value ? value.credentialFile : undefined
+  const relayDirectorUrl = typeof url === 'string' ? cleanCloudServiceOrigin(url, false) : null
+  const credentialFile = typeof path === 'string' ? path.trim() : ''
+  return relayDirectorUrl && isAbsolute(credentialFile) && !credentialFile.includes('\0')
+    ? { relayDirectorUrl, credentialFile }
+    : null
+}
+
+export function getSelfHostedRelayConfig(
+  saved?: PrivateRelaySettings | null,
+  env = process.env
+): PrivateRelaySettings | null {
   const relayDirectorUrl = cleanCloudServiceOrigin(env.ORCA_RELAY_URL, true)
   const credentialFile = env.AGENTBOARD_RELAY_TOKEN_FILE?.trim()
-  return relayDirectorUrl && credentialFile ? { relayDirectorUrl, credentialFile } : null
+  return relayDirectorUrl && credentialFile
+    ? { relayDirectorUrl, credentialFile }
+    : normalizePrivateRelaySettings(saved)
 }
 
 export function readRelayControlToken(relayToken: string, hostId: string) {
@@ -45,7 +64,7 @@ export function readRelayControlToken(relayToken: string, hostId: string) {
   }
 }
 
-export async function readSelfHostedRelayContext(config: SelfHostedRelayConfig, hostId: string) {
+export async function readSelfHostedRelayContext(config: PrivateRelaySettings, hostId: string) {
   try {
     const token = (await readFile(config.credentialFile, 'utf8')).trim()
     const { identity } = readRelayControlToken(token, hostId)

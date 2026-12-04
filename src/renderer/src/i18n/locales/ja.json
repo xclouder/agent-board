@@ -9099,14 +9099,10 @@
           "5f539ff331": "ペアリングされたデバイス"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "アプリストア",
           "e7a3ae8c4e": "モバイル",
           "174f4a3c6d": "スマートフォンからターミナルと Agent を操作します。",
           "682293cadf": "左サイドバー上部に Orca Mobile ボタンを表示します。",
           "d4f2b65f30": "サイドバーに Orca Mobile ショートカットを表示します。",
-          "installIntro": "Orca Mobile は",
-          "installOutro": "からインストールし、以下でペアリングしてください。",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "Orca Mobile ボタンを表示"
         },
         "NotificationsPane": {
@@ -16313,9 +16309,6 @@
           "pairThisMac": "この Mac をペアリングします。",
           "pairThisPc": "この PC をペアリングします。",
           "pairThisComputer": "このコンピュータをペアリングします。",
-          "androidHelp": {
-            "guide": "インストールガイド"
-          },
           "openAppAndScan": "Orca Mobile を開き、<strong>デスクトップのペアリング</strong>をタップしてコードをスキャンしてください。"
         },
         "MobilePage": {
@@ -16343,14 +16336,6 @@
           "96d651cb87": "ターミナルセッション",
           "93217b41c1": "ワークツリーリスト",
           "89c7713645": "Orca モバイルのホーム画面"
-        },
-        "mobile": {
-          "platform": {
-            "copy": {
-              "downloadApk": "APK をダウンロード",
-              "openAppStore": "App Store を開く"
-            }
-          }
         },
         "slides": {
           "HomeSlide": {
@@ -16439,8 +16424,6 @@
           "retrying": "再試行中…",
           "retry": "リトライリレー",
           "copyDiagnostics": "コピー診断",
-          "reconnectTitle": "Orca アカウントのセッションが期限切れになりました。",
-          "reconnectBody": "もう一度サインインして Orca Relay を使用するか、LAN を使用して Tailscale または同じ Wi-Fi 経由でペアリングします。",
           "notEntitledTitle": "Orca Relay はこの Orca アカウントには含まれていません。",
           "rateLimitedBody": "Orca Relay が混雑しています。1 分待って再試行するか、LAN を使用して Tailscale または同じ Wi‑Fi 経由でペアリングしてください。"
         },

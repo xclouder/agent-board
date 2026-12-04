@@ -173,15 +173,15 @@ function ownerRelayGuidance(
     return null
   }
   if (failure.code === 'relay_signed_out') {
-    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
+    return 'Check the private Relay token on this AgentBoard host, then retry.'
   }
   if (failure.code === 'relay_not_entitled') {
-    return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
+    return 'This AgentBoard host is not authorized to use the Relay.'
   }
   if (failure.stage === 'provider_missing') {
-    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
+    return 'Configure a private Relay on this AgentBoard host and restart it, then retry.'
   }
-  return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
+  return loopbackPinned ? 'The private Relay could not create a pairing invite. Retry.' : null
 }
 
 export async function createOwnerPairingOffer(

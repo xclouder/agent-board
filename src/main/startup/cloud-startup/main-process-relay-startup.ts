@@ -14,6 +14,7 @@ export function startMainProcessRelayService(runtimeRpc: OrcaRuntimeRpcServer): 
     runtimeRpc,
     userDataPath: getProfileUserDataPath(),
     appVersion: app.getVersion(),
+    privateRelaySettings: state.store?.getSettings().mobilePrivateRelay,
     whenNetworkReady: state.initialProxyApplicationReady,
     isFenced: () => state.isQuitting,
     onStatus: publishDesktopRelayStatus
