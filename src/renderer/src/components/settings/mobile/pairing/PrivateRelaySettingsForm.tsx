@@ -57,9 +57,8 @@ export function PrivateRelaySettingsForm(): React.JSX.Element {
       )
     } catch {
       setError('save')
-    } finally {
-      setSaving(false)
     }
+    setSaving(false)
   }
 
   return (

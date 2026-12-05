@@ -1766,7 +1766,7 @@
         "b411ec0069": "连接",
         "2cf9e5a294": "清除已保存的服务器",
         "4a4c017be1": "端点：",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "agentboard://pair?code=...",
         "7a566540de": "配对 URL 或代码",
         "cb4d287238": "服务器名称",
         "3affe7de3a": "粘贴来自该浏览器可以访问的 Orca 服务器的配对 URL",
@@ -7789,7 +7789,7 @@
           "nameInOrca": "在 Orca 中的名称",
           "serverNamePlaceholder": "开发机",
           "accessLink": "访问链接",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "agentboard://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config 已同步",
           "sshImportFailed": "导入 SSH 配置失败",
           "advanced": "高级",
@@ -13094,7 +13094,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Linux 工作站",
           "accessLink": "访问链接",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "agentboard://pair?code=...",
           "accessLinkHelp": "Orca 会在连接前显示目标，凭据保持隐藏",
           "destination": "链接目标",
           "loopbackTitle": "此链接指向此设备",
@@ -26611,7 +26611,7 @@
       "serverTooOld": "所选 Orca 服务器版本过旧，无法与此客户端兼容。请更新服务器上的 Orca。服务器协议版本为 {{serverProtocol}}，客户端要求的服务器协议版本为 {{requiredProtocol}}"
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "配对码无效。需要 orca://pair?... URL 或原始配对数据",
+      "invalidPairingCode": "配对码无效。需要 agentboard://pair?... URL 或原始配对数据",
       "selfPairingCode": "这是当前 Orca 的配对码。请改在另一台计算机上生成配对码",
       "managedDeployment": "Orca 为你在 SSH 主机上运行此服务器；无法在此替换或移除其配对。要停用它，请运行 `orca environment stop --environment <name> --yes`，或前往设置 > SSH 主机上的 Orca；如果主机已不存在，请运行 `orca environment forget --environment <name> --yes`",
       "wslHostDeployment": "Orca 会在 WSL 发行版中为你运行此服务器，无法在这里替换或移除它的配对。请在 Orca 中移除该 WSL 主机，或运行 `orca environment forget --environment <name> --yes` 在不联系其发行版的情况下移除它",

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'expo-router'
 import * as Linking from 'expo-linking'
-import { extractPairingCodeFromUrl } from '../pairing/pairing'
+import { extractPairingCodeFromUrl } from '../../../src/shared/remote-runtime/pairing/pairing-link'
 import { consumeInitialLaunchIntent } from './initial-launch-intent'
 import { parseBotLinkTarget } from '../bots/bot-link-target'
 import { publishBotLink } from '../bots/pending-bot-link'

@@ -4,6 +4,10 @@ import {
 } from '../../../../shared/remote-runtime/host-status/runtime-host-descriptor'
 import { normalizePairingBase64 } from '../../../../shared/remote-runtime/pairing/mobile-pairing-base64'
 import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
+import {
+  extractPairingCodeFromUrl,
+  hasPairingLinkScheme
+} from '../../../../shared/remote-runtime/pairing/pairing-link'
 import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { classifyRuntimeHostRePair } from '../../../../shared/remote-runtime/host-status/runtime-host-pairing-identity'
 import type { StoredWebRuntimeEnvironment } from './web-runtime-environment'
@@ -43,7 +47,7 @@ export function parseWebPairingInput(input: string): WebPairingOffer | null {
   }
 
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (hasPairingLinkScheme(trimmed)) {
       const code = extractPairingCodeFromUrl(trimmed)
       return code ? decodePairingPayload(code) : null
     }
@@ -71,7 +75,7 @@ export function readPairingInputFromLocation(
   if (!hash) {
     return null
   }
-  if (hash.startsWith('orca://pair')) {
+  if (hasPairingLinkScheme(hash)) {
     return hash
   }
   const hashParams = new URLSearchParams(hash)
@@ -167,31 +171,6 @@ function decodePairingPayload(base64url: string): WebPairingOffer | null {
 
 function parseWebPairingScope(value: unknown): DeviceScope | null {
   return value === 'mobile' || value === 'runtime' ? value : null
-}
-
-function extractPairingCodeFromUrl(url: string): string | null {
-  if (url.length > PAIRING_INPUT_MAX_CHARACTERS) {
-    return null
-  }
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return null
-  }
-  // Why: prefix checks accepted routes like `orca://pairing?...`; only the
-  // pairing deep-link host may carry runtime auth material.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
-    return null
-  }
-  if (parsed.pathname !== '' && parsed.pathname !== '/') {
-    return null
-  }
-  const code = parsed.searchParams.get('code')
-  if (code) {
-    return code
-  }
-  return parsed.hash ? parsed.hash.slice(1) || null : null
 }
 
 function base64UrlToBytes(value: string): Uint8Array {

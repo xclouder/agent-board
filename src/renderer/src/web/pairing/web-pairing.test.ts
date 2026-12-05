@@ -6,6 +6,10 @@ import {
   type WebPairingOffer
 } from './web-pairing'
 import { PAIRING_INPUT_MAX_CHARACTERS } from '../../../../shared/remote-runtime/pairing/mobile-pairing-protocol-limits'
+import {
+  encodePairingOffer,
+  parsePairingCode
+} from '../../../../shared/remote-runtime/pairing/pairing'
 
 describe('web pairing input', () => {
   const offer: WebPairingOffer = {
@@ -36,7 +40,17 @@ describe('web pairing input', () => {
     expect(readPairingInputFromLocation(location)).toBeNull()
   })
 
-  it('rejects orca URLs outside the exact pairing route', () => {
+  it('decodes new and existing access links in both desktop and browser clients', () => {
+    const link = encodePairingOffer(offer)
+    expect(link).toBe(`agentboard://pair?code=${encodeOffer()}`)
+    for (const input of [link, `orca://pair#${encodeOffer()}`]) {
+      expect(parsePairingCode(input)).toEqual(offer)
+      expect(parseWebPairingInput(input)).toEqual(offer)
+    }
+  })
+
+  it('rejects links outside the exact pairing route', () => {
+    expect(parseWebPairingInput(`agentboard://pair/extra?code=${encodeOffer()}`)).toBeNull()
     expect(parseWebPairingInput(`orca://pairing?code=${encodeOffer()}`)).toBeNull()
     expect(parseWebPairingInput(`orca://pair-extra?code=${encodeOffer()}`)).toBeNull()
   })

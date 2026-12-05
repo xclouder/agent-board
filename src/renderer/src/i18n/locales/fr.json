@@ -2170,7 +2170,7 @@
         "b411ec0069": "Se connecter",
         "2cf9e5a294": "Effacer le serveur enregistré",
         "4a4c017be1": "Point de terminaison :",
-        "27393856e4": "orca://pair?code=...",
+        "27393856e4": "agentboard://pair?code=...",
         "7a566540de": "URL ou code d'appairage",
         "cb4d287238": "Nom du serveur",
         "3affe7de3a": "Collez une URL d'appairage provenant d'un serveur Orca accessible depuis ce navigateur.",
@@ -8387,7 +8387,7 @@
           "nameInOrca": "Nom dans Orca",
           "serverNamePlaceholder": "Machine de dev",
           "accessLink": "Lien d'accès",
-          "pairingCodePlaceholder": "orca://pair?code=...",
+          "pairingCodePlaceholder": "agentboard://pair?code=...",
           "sshImportAlreadySynced": "~/.ssh/config est déjà à jour.",
           "sshImportFailed": "Échec de l'import de la config SSH.",
           "sshAlreadyExists": "Cet hôte SSH est déjà dans Orca.",
@@ -13723,7 +13723,7 @@
         "RuntimeHostAccessForm": {
           "namePlaceholder": "Station de travail Linux",
           "accessLink": "Lien d'accès",
-          "accessLinkPlaceholder": "orca://pair?code=...",
+          "accessLinkPlaceholder": "agentboard://pair?code=...",
           "accessLinkHelp": "Orca affiche la destination avant de se connecter. Les identifiants restent masqués.",
           "destination": "Destination du lien",
           "loopbackTitle": "Ce lien pointe vers cet appareil lui-même",
@@ -27425,7 +27425,7 @@
       "serverTooOld": "Le serveur Orca sélectionné est trop ancien pour ce client. Mettez Orca à jour sur le serveur. Protocole du serveur : {{serverProtocol}} ; le client exige le protocole serveur {{requiredProtocol}}."
     },
     "remoteServerPairingErrors": {
-      "invalidPairingCode": "Code d’appairage invalide. Une URL orca://pair?... ou des données d’appairage brutes sont attendues.",
+      "invalidPairingCode": "Code d’appairage invalide. Une URL agentboard://pair?... ou des données d’appairage brutes sont attendues.",
       "selfPairingCode": "Ce code d’appairage concerne cette instance même d’Orca. Générez plutôt le code sur l’autre ordinateur.",
       "managedDeployment": "Orca exécute ce serveur pour vous sur un hôte SSH ; son appairage ne peut être ni remplacé ni supprimé ici. Pour le mettre hors service, exécutez `orca environment stop --environment <name> --yes` ou utilisez Paramètres > Orca sur vos hôtes SSH ; si l’hôte n’existe plus, exécutez `orca environment forget --environment <name> --yes`.",
       "wslHostDeployment": "Orca exécute ce serveur pour vous dans une distro WSL ; son appairage ne peut être ni remplacé ni supprimé ici. Retirez l’hôte WSL dans Orca, ou exécutez `orca environment forget --environment <name> --yes` pour le retirer sans contacter sa distro.",

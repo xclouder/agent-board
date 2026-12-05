@@ -10,8 +10,9 @@ import { OrcaRuntimeRpcServer } from './runtime-rpc'
 describe('revoking a paired client', () => {
   it('revokes the links minted from its terminal, used or not, and keeps the owner’s', async () => {
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-offer-creator-revoke-'))
+    const runtime = new OrcaRuntimeService()
     const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+      runtime,
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -42,6 +43,9 @@ describe('revoking a paired client', () => {
       expect(registry.validateToken(owners.token)?.deviceId).toBe(owners.deviceId)
     } finally {
       await server.stop()
+      runtime.stopOrchestrationFederationRelay()
+      runtime.stopRestoredMailRedrive()
+      runtime.getExistingOrchestrationDb()?.close()
       rmSync(userDataPath, { recursive: true, force: true })
     }
   })

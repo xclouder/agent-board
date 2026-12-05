@@ -1,4 +1,5 @@
 import { parsePairingCode } from '../pairing/pairing'
+import { REDACTED_PAIRING_LINK } from './ephemeral-vm-recipe-diagnostic-redaction'
 
 import {
   getEphemeralVmRecipeResultConnection,
@@ -48,14 +49,14 @@ export function redactEphemeralVmRecipeResultForDiagnostics(
   }
   return {
     ...result,
-    pairingCode: 'orca://pair?code=[redacted]',
+    pairingCode: REDACTED_PAIRING_LINK,
     ...(userData ? { userData } : {})
   }
 }
 
 function redactConnection(connection: EphemeralVmRecipeConnection): EphemeralVmRecipeConnection {
   if (connection.type === 'orca-server') {
-    return { ...connection, pairingCode: 'orca://pair?code=[redacted]' }
+    return { ...connection, pairingCode: REDACTED_PAIRING_LINK }
   }
   return {
     ...connection,

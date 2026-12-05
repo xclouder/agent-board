@@ -1,5 +1,6 @@
 import { PairingOfferSchema, type PairingOffer } from './mobile-relay-pairing-offer'
 import { normalizePairingBase64 } from './mobile-pairing-base64'
+import { extractPairingCodeFromUrl, hasPairingLinkScheme, PAIRING_LINK_BASE } from './pairing-link'
 import {
   PAIRING_CODE_MAX_CHARACTERS,
   PAIRING_INPUT_MAX_CHARACTERS
@@ -16,7 +17,7 @@ export function encodePairingOffer(offer: PairingOffer): string {
     throw new Error('Pairing offer exceeds safe size')
   }
   // Android camera intents and Expo Router retain custom-scheme query parameters more reliably than fragments.
-  return `orca://pair?code=${base64url}`
+  return `${PAIRING_LINK_BASE}?code=${base64url}`
 }
 
 export function decodePairingOffer(url: string): PairingOffer {
@@ -25,30 +26,9 @@ export function decodePairingOffer(url: string): PairingOffer {
   }
   const code = extractPairingCodeFromUrl(url)
   if (!code) {
-    throw new Error('Invalid pairing URL: must start with orca://pair and include a pairing code')
+    throw new Error(`Invalid pairing URL: expected a pairing code in ${PAIRING_LINK_BASE}`)
   }
   return decodePairingBase64(code)
-}
-
-function extractPairingCodeFromUrl(url: string): string | null {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return null
-  }
-  // Exact pairing host prevents prefix matches such as orca://pairing from carrying runtime credentials.
-  if (parsed.protocol !== 'orca:' || parsed.hostname !== 'pair') {
-    return null
-  }
-  if (parsed.pathname !== '' && parsed.pathname !== '/') {
-    return null
-  }
-  const code = parsed.searchParams.get('code')
-  if (code) {
-    return code
-  }
-  return parsed.hash ? parsed.hash.slice(1) || null : null
 }
 
 // Mobile paste accepts either the copied deep link or bare base64 code.
@@ -61,7 +41,7 @@ export function parsePairingCode(input: string): PairingOffer | null {
     return null
   }
   try {
-    if (trimmed.toLowerCase().startsWith('orca://')) {
+    if (hasPairingLinkScheme(trimmed)) {
       return decodePairingOffer(trimmed)
     }
     return decodePairingBase64(trimmed)
